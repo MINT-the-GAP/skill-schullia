@@ -107,11 +107,61 @@ Kein Livequiz.
     assert macros and all(macro["usage_context"] == "definition" for macro in macros)
 
 
+def test_hint_does_not_split_macro_quiz() -> None:
+    definitions, _ = parser.load_taxonomy(parser.DEFAULT_TAXONOMY)
+    text = r"""# Punkte
+**Ziehe** den Punkt A an die vorgegebene Position.
+@ErzeugePunkt(`B;A;1;2`,`<!-- -->`)
+[[?]] Lies zuerst die Abszisse ab.
+[[?]] @Explain
+****************
+**Zeichne** den Weg vom Ursprung nach rechts.
+****************
+
+**Lies** die Ordinate des festen Punktes ab.
+@Punkt(`L;B;3;2;fix`)
+[[ 2 ]]
+[[?]] Gehe waagerecht zur Achse.
+"""
+    live = parser.mask_regex(text, parser.HTML_COMMENT_RE)
+    quizzes = parser.extract_quizzes(live, "test", "task-content")
+    macros = parser.extract_macros(text, "test", "task-content", 0)
+    tasks, _, _ = parser.extract_tasks(
+        live, "test", parser.extract_headings(live), quizzes, macros,
+        definitions, [], [], "task-content",
+    )
+    assert len(tasks) == 2, [item["prompt"] for item in tasks]
+    assert tasks[0]["task_type"] == "template_quiz"
+    assert tasks[0]["quiz_types"] == ["hint"]
+    assert tasks[0]["macros"] == ["ErzeugePunkt", "Explain"]
+    assert tasks[1]["task_type"] == "text_input"
+    assert tasks[1]["macros"] == ["Punkt"]
+    assert len(quizzes) == 4  # Three hints, one authored answer, no expansion.
+
+
+def test_only_the_fence_decorator_is_an_authored_call() -> None:
+    text = """```text @LLMQuiz(coverage=1)
+@ErzeugePunkt(`B;A;1;2`)
+[[!]]
+```
+
+```text
+@Reconstruction(`B;x;0.1`)
+```
+"""
+    live = parser.FENCE_RE.sub(parser.mask_code_block, text)
+    assert len(live) == len(text) and live.count("\n") == text.count("\n")
+    assert [m["name"] for m in parser.extract_macros(live, "test", "task-content", 0)] == ["LLMQuiz"]
+    assert parser.extract_quizzes(live, "test", "task-content") == []
+
+
 def main() -> int:
     test_header()
     test_codex_frontmatter_is_not_a_liascript_header()
     test_quizzes_and_operator_mismatch()
     test_header_zone_is_not_live()
+    test_hint_does_not_split_macro_quiz()
+    test_only_the_fence_decorator_is_an_authored_call()
     print("Parser tests passed")
     return 0
 

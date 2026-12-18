@@ -16,11 +16,17 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
 
+if __package__:
+    from .authoring_macros import macro_role
+else:
+    from authoring_macros import macro_role
+
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
 DEFAULT_CORPUS = SKILL_DIR / "corpus"
 DEFAULT_TAXONOMY = SKILL_DIR / "references" / "operator-taxonomy.json"
-PARSER_VERSION = "3"
+PARSER_VERSION = "4"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -41,6 +47,8 @@ SCRIPT_RE = re.compile(r"(?is)<script\b[^>]*>.*?</script\s*>")
 STYLE_RE = re.compile(r"(?is)<style\b[^>]*>.*?</style\s*>")
 ONLOAD_RE = re.compile(r"(?ms)^\s*@onload\b.*?^\s*@end\b")
 HTML_COMMENT_RE = re.compile(r"(?s)<!--.*?-->")
+SOLUTION_RE = re.compile(r"(?ms)^\*{8,}[ \t]*\r?\n.*?^\*{8,}[ \t]*$")
+HINT_LINE_RE = re.compile(r"^\s*\[\[\s*\?\s*\]\]")
 INLINE_QUIZ_RE = re.compile(r"\[\[(.*?)\]\]")
 RADIO_RE = re.compile(r"\[\(\s*([Xx ])\s*\)\]")
 MULTIPLE_RE = re.compile(r"\[\[\s*([Xx ])\s*\]\]")
@@ -123,6 +131,14 @@ def mask_match(text: str, match: re.Match[str]) -> str:
 
 def mask_regex(text: str, pattern: re.Pattern[str]) -> str:
     return pattern.sub(lambda match: mask_match(text, match), text)
+
+
+def mask_code_block(match: re.Match[str]) -> str:
+    """Mask examples but keep a real quiz decorator on the opening fence."""
+    value = match.group()
+    decorator = re.match(r"\s*```text[ \t]+@LLMQuiz(?:\.question)?\([^\n]*", value)
+    end = decorator.end() if decorator else 0
+    return value[:end] + re.sub(r"[^\n]", " ", value[end:])
 
 
 def strip_markup(value: str) -> str:
@@ -411,7 +427,12 @@ def extract_tasks(
     lines = live_text.splitlines()
     candidates: list[dict[str, Any]] = []
     warnings: list[str] = []
-    for line_number, line in enumerate(lines, 1):
+    # Keep the original bounds for evidence. Neither an imperative in a
+    # hint nor one in a worked solution starts another learner task.
+    prompts = mask_regex(live_text, SOLUTION_RE).splitlines()
+    for line_number, line in enumerate(prompts, 1):
+        if HINT_LINE_RE.match(line):
+            continue
         plain = strip_markup(line)
         if not plain or len(plain) > 700:
             continue
@@ -444,10 +465,15 @@ def extract_tasks(
         task_quizzes = [q for q in quizzes if start_line <= q["start_line"] <= end_line]
         task_macros = [m for m in macros if start_line <= m["start_line"] <= end_line and m["usage_context"] != "definition"]
         quiz_types = sorted({item["quiz_type"] for item in task_quizzes})
-        if not quiz_types:
+        # Retain native syntax inventory, including hints, independently of
+        # the answer modality. Never materialize internal template markers.
+        answer_types = set(quiz_types) - {"hint"}
+        if any(macro_role(item["name"]) == "template_quiz" for item in task_macros):
+            answer_types.add("template_quiz")
+        if not answer_types:
             task_type = "open_response"
-        elif len(quiz_types) == 1:
-            task_type = quiz_types[0]
+        elif len(answer_types) == 1:
+            task_type = next(iter(answer_types))
         else:
             task_type = "mixed"
         detected_ids = [item["operator_id"] for item in candidate["operators"]]
@@ -811,7 +837,7 @@ def main(argv: list[str] | None = None) -> int:
                     body = text
                     if header_end:
                         body = "".join("\n" if char == "\n" else " " for char in text[:header_end]) + text[header_end:]
-                    live_text = mask_regex(body, FENCE_RE)
+                    live_text = FENCE_RE.sub(mask_code_block, body)
                     live_text = mask_regex(live_text, SCRIPT_RE)
                     live_text = mask_regex(live_text, STYLE_RE)
                     live_text = mask_regex(live_text, ONLOAD_RE)
@@ -819,7 +845,11 @@ def main(argv: list[str] | None = None) -> int:
                     headings = extract_headings(live_text)
                     title = title_from_headings(headings, file_record["path"])
                     quizzes = extract_quizzes(live_text, document_id, usage_context)
-                    macros = extract_macros(text, document_id, usage_context, header_end)
+                    macro_source = text
+                    if usage_context == "task-content":
+                        # Use live offsets for calls, keeping header definitions.
+                        macro_source = text[:header_end] + live_text[header_end:]
+                    macros = extract_macros(macro_source, document_id, usage_context, header_end)
                     tags = header.get("tags", [])
                     declared = declared_operators(tags, aliases)
                     tasks, occurrences, task_warnings = extract_tasks(

@@ -1,5 +1,17 @@
 # Sprach-, Freitext- und Zuordnungs-Templates
 
+## API-Abgleich vom 18. Dezember 2026
+
+Die folgenden Belege aktualisieren die betroffenen Familien. Bei abweichenden
+älteren Beispielen haben diese Regeln und die verlinkte Original-README Vorrang.
+Die bisherigen Tabellen und Zeilenangaben weiter unten dokumentieren ihren
+damaligen Stand. Verwende für die aktuelle Lektüre die hier verlinkte Revision
+und den Prüfkatalog. Prüfung statisch, ohne Browserausführung.
+
+- [lia-llm, Z. 89–213](https://github.com/MINT-the-GAP/lia-llm/blob/78ab5c8e1ba45dae54bf9cd4737a27316b6beffe/README.md#L89-L213) — `coverage` setzt Kriterien voraus. Operator- und Kriterienprofil trennen. `Rechtschreibung` und `Satzbau` sind separate Folgeprüfungen. Für anspruchsvolle Kriterien `assessmentengine=quality` wählen und die Browserressourcen prüfen.
+- [lia-marker, Z. 59–139](https://github.com/MINT-the-GAP/lia-marker/blob/502a0fbe2b40b38fcb142c1ea623004f864c4d87/README.md#L59-L139) — Worterklärung im Bedienfeld und das bewertete `@TextmarkerQuiz` unterscheiden. Nur die Markierungsziele zählen zum Quiz. Bei Worterklärung Datenquelle und Datenschutz in Z. 104–110 beachten.
+- [lia-orthography, Z. 104–148](https://github.com/MINT-the-GAP/lia-orthography/blob/8f443d122fd826e0487eddd390b227738c48aad4/README.md#L104-L148) — Bei `@orthography` und `@orthographytext` sind äußere Leerzeichen ohne Wirkung. `doublespacehelp="on"` vereinheitlicht zusätzlich innere Leerraumfolgen. Für Aufgaben zur Leerzeichensetzung ausschalten.
+
 Diese Referenz deckt die öffentlichen Makros der fünf unten genannten Templates
 im lokal gespeicherten Stand ab. Sie unterscheidet **Template-Defaults** von
 **Erstellungsdefaults dieses Skills**. Die Erstellungsdefaults setzen passende

@@ -25,7 +25,7 @@ dabei strukturelle Bedeutung; sie sind keine bloße Darstellungskonvention.
 |---|---|---|
 | Überschrift | `# Hauptbereich`, `## Seite`, `### Unterseite` | Nach den `#`-Zeichen steht ein Leerzeichen. Jede Hash-Überschrift eröffnet eine Hierarchieebene und in LiaScript einen getrennt präsentierten Abschnitt. Kleine Teilaufgaben erhalten keine eigene Überschrift. |
 | Absatz und Blocktrennung | Text, Leerzeile, nächster Text | Trenne Absätze, Listen, Tabellen, Medien und andere unabhängige Blöcke durch genau die Leerzeilen aus dem [Ausgabevertrag](authoring-contract.md#leerzeilen-sind-syntax). |
-| Hervorhebung | `**fett**`, `*kursiv*` | Verwende `**a)**` oder `**Teil a)**` als knappe Teilkennzeichnung innerhalb derselben Aufgabenfolie. |
+| Hervorhebung | `**fett**`, `*kursiv*` | Verwende `**$a)\;\;$**` oder `**Teil a)**` als knappe Teilkennzeichnung innerhalb derselben Aufgabenfolie. |
 | Ungeordnete Liste | `- Eintrag` | Verwende pro Ebene einheitliche Marker und rücke Unterlisten mit Leerzeichen ein. |
 | Geordnete Liste | `1. Eintrag` | LiaScript bewahrt die ausdrücklich geschriebenen Nummern; nummeriere deshalb bewusst und konsistent. |
 | Link | `[Linktext](https://example.org)` | Verwende aussagekräftigen Linktext und stabile relative oder absolute Ziele. |
@@ -53,24 +53,24 @@ nicht aus allgemeinen Markdown-Beispielen.
 
 Geprüfter Stand der offiziellen Quelle:
 LiaScript/docs, `README.md`, Commit
-`62cef07c2be1a9e0563d237c157b35945278ed6d`:
+`ef4d970b7f40c52fa8de96ad104414637cf5f57b`:
 
-- [Zeilen 569–606](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L569-L606)
+- [Zeilen 569–606](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L569-L606)
   (Dokumentkopf und mehrzeilige Metadaten),
-- [Zeilen 628–658](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L628-L658)
+- [Zeilen 628–658](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L628-L658)
   (Hash-Hierarchie und getrennte Abschnitte),
-- [Zeilen 742–776](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L742-L776)
+- [Zeilen 742–776](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L742-L776)
   (Blocktrennung und Hervorhebung),
-- [Zeilen 911–937](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L911-L937)
-  und [1099–1129](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L1099-L1129)
+- [Zeilen 911–937](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L911-L937)
+  und [1099–1129](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L1099-L1129)
   (Links, Bilder und Alternativtexte),
-- [Zeilen 1347–1471](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L1347-L1471),
-  [1592–1615](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L1592-L1615)
-  und [1799–1817](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L1799-L1817)
+- [Zeilen 1347–1471](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L1347-L1471),
+  [1592–1615](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L1592-L1615)
+  und [1799–1817](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L1799-L1817)
   (Listen, Blockzitate und Tabellen),
-- [Zeilen 2174–2222](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L2174-L2222)
+- [Zeilen 2174–2222](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L2174-L2222)
   (Codeblöcke) sowie
-  [2978–3049](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L2978-L3049)
+  [2978–3049](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L2978-L3049)
   (ignorierte Kommentare und Mathematik).
 
 ## Drei verschiedene Kopf- und Kommentarformen

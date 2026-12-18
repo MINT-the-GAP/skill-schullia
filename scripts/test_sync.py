@@ -326,7 +326,8 @@ def test_browser_authoring_pack_contract() -> None:
     assert '`lia-board-mode`' in main_prompt
     assert 'genau eine H1 als Dokumenttitel' in main_prompt
     assert '`# Abgabe` als Hauptabschnitt' in main_prompt
-    assert '`**a)**`' in main_prompt
+    assert r'`**$a)\;\;$**`' in main_prompt
+    assert 'assets/schullia-collection-template.md' in main_prompt
     assert '`# Aufgabe 1 ## Teil a)`' in main_prompt
     assert 'Erfinde keine Makros, Optionen, Importe oder' in main_prompt
     assert 'Validatorausführung, die nicht tatsächlich' in main_prompt
@@ -507,8 +508,9 @@ def test_operator_solution_contract() -> None:
         'Anforderungsbereich without an explicit cited source.'
     )
     operators = taxonomy['operators']
-    assert len(operators) == 28
-    assert len({item['id'] for item in operators}) == 28
+    assert {'ablesen', 'ziehen', 'erzeugen'} <= {item['id'] for item in operators}
+    assert len(operators) == 31
+    assert len({item['id'] for item in operators}) == 31
     assert all(
         set(item) == {'id', 'lemma', 'aliases', 'prompt_patterns'}
         for item in operators
@@ -552,6 +554,7 @@ def test_lia_loot_reference_contract() -> None:
     assert options["schema_version"] == 7
     assert set(options["macros"]) == {
         "Highscore",
+        "HighscoreInfo",
         "Ressourcen",
         "achievements",
         "lootif",
@@ -608,6 +611,7 @@ def test_lia_loot_reference_contract() -> None:
     assert score_options["energy_score_value"] == 0
     assert set(options["public_macro_names_including_aliases"]) == {
         "Highscore",
+        "HighscoreInfo",
         "Ressourcen",
         "achievements",
         "Achievements",
@@ -718,6 +722,8 @@ def test_lia_loot_reference_contract() -> None:
     assert all("accepted_aliases" in item for item in options["template_targets"])
     assert options["portal_modes"]["two_way"]["canonical"] == "hinundher"
     assert options["portal_modes"]["one_way"]["canonical"] == "einweg"
+    assert options["macros"]["HighscoreInfo"]["singleton_kind"] == "highscore-info"
+    assert options["starting_inventory"]["excludes_pickup_conditions_and_layers"] is True
     shared = options["shared_collectible_options"]
     assert set(shared["applies_to"]) == {
         "Schatztruhe",
@@ -730,6 +736,7 @@ def test_lia_loot_reference_contract() -> None:
         "Lupe",
         "Taschenlampe",
         "Atlaskarte",
+        "HighscoreInfo",
         "Perk",
         "Axt",
         "Katze",

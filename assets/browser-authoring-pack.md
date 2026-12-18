@@ -68,7 +68,7 @@ Bestätigter Autor und weitere Metadaten: {{AUTOR_UND_METADATEN}}
       Original-README. Erfinde keine Makros, Optionen, Importe oder
       Abhängigkeiten.
    g. Ausgangsvorlage: bei `course`
-      `assets/liascript-course-template.md`, bei `weekly`
+      `assets/schullia-collection-template.md` für neue Sammlungsaufgaben, sonst `assets/liascript-course-template.md`, bei `weekly`
       `assets/schullia-weekly-course-template.md`, bei einem ausdrücklich
       verlangten `task`-Fragment
       `assets/schullia-task-fragment-template.md`.
@@ -89,8 +89,10 @@ Bestätigter Autor und weitere Metadaten: {{AUTOR_UND_METADATEN}}
    enthalten die Metadaten sowie alle tatsächlich benötigten direkten
    `import:`-, `script:`- und `link:`-Ressourcen. Importiere
    `lia-board-mode` nach dem Ausgabevertrag direkt und genau einmal. Verlasse
-   dich nicht auf transitive Importe und importiere keine ungenutzten
-   Templates. Gib den Hauptkopf immer zusammen mit dem Kurs aus; ein
+   dich nicht auf transitive Importe. Verwende für neue Einzelaufgaben
+   `assets/schullia-collection-template.md` mit der vereinbarten Ausstattung.
+   Beachte die Ausnahmen des Ausgabevertrags. Ergänze weitere Anbieter nur
+   bei Bedarf. Gib den Hauptkopf immer zusammen mit dem Kurs aus; ein
    vollständiger Browserkurs darf ihn nicht nur beschreiben oder separat
    nachreichen.
 8. Verwende genau eine H1 als Dokumenttitel. Bewahre beim Profil `weekly` die
@@ -98,7 +100,7 @@ Bestätigter Autor und weitere Metadaten: {{AUTOR_UND_METADATEN}}
    kein zweiter Dokumenttitel. Öffne Hash-Überschriften nur für echte Seiten
    oder substanzielle Abschnitte. Kleine Teilaufgaben wie a), b) und c), kurze
    Fragen, Hinweise, Lösungen oder Punkteangaben werden als Absätze, Listen
-   oder `**a)**` strukturiert, nicht als zusätzliche Hash-Überschriften.
+   oder `**$a)\;\;$**` strukturiert, nicht als zusätzliche Hash-Überschriften.
    Verkette niemals Marker wie `# Aufgabe 1 ## Teil a)`.
 9. Gib die fertige Kursdatei in genau einem zusammenhängenden
    LiaScript-/Markdown-Codeblock aus. Entferne alle Vorlagenplatzhalter. Vor
@@ -153,6 +155,7 @@ gesamte Repository zu laden:
 ### Einzelaufgabe als vollständiges Dokument
 
 Verwende `course`, das Profil `CP-COURSE-SINGLE-TASK` und
+`assets/schullia-collection-template.md` für neue Sammlungsaufgaben, sonst
 `assets/liascript-course-template.md`. Lade neben den Schritten 1–7 keine
 unbeteiligten Template- oder Korpusdateien.
 

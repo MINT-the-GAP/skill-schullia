@@ -1,8 +1,43 @@
 # Mathematik-Templates: Makros und Optionsfamilien
 
+## API-Abgleich vom 18. Dezember 2026
+
+Die folgenden Belege aktualisieren die betroffenen Familien. Bei abweichenden
+älteren Beispielen haben diese Regeln und die verlinkte Original-README Vorrang.
+Die bisherigen Tabellen und Zeilenangaben weiter unten dokumentieren ihren
+damaligen Stand. Verwende für die aktuelle Lektüre die hier verlinkte Revision
+und den Prüfkatalog. Prüfung statisch, ohne Browserausführung.
+
+- [Algebrite, Z. 204–303](https://github.com/LiaTemplates/Algebrite/blob/d814803217e41099cd9e09d1dfa792aae6809f0d/README.md#L204-L303) — `check` für Gleichwertigkeit, `check_expression` für Gleichungen, `check2` für Toleranz und `check_margin` für Grenzen. Quizaufrufe gehören direkt zur Eingabe.
+- [JSXGraph, Z. 14–49](https://github.com/LiaTemplates/JSXGraph/blob/3877b371fd863b12115e53da529f7128f5b060bf/README.md#L14-L49) — Die Bibliothek lädt auch MathJax. `@JSX.Jessie.Graph` und `@JSX.Jessie.Eval` sind eigene JessieCode-Varianten. Freie Boards nur bei begründeter Lücke.
+- [lia-canvas-ocr, Z. 102–416](https://github.com/MINT-the-GAP/lia-canvas-ocr/blob/8f71d133249273f186883fbc3c24c9082eab831e/README.md#L102-L416) — `@canvas` bevorzugt auf derselben Zeile **hinter** der Eingabe. `@BerechneOCR` ist eine eigenständige Prüfung mit automatisch erzeugter Lösung. Für Nullstellen `aufgabe=nullstellen`, für Ableitungen etwa `aufgabe=ableitung;ordnung=1;zeilenrueckmeldung=1`. Vorgabenmatrix Z. 359–415 prüfen.
+- [lia-coordinate, Z. 959–1020](https://github.com/MINT-the-GAP/lia-coordinate/blob/5fb41bf2af90086098cd3ce3d8c04807269026b7/README.md#L959-L1020) — `@CreatePoint` / `@ErzeugePunkt` bewertet die Zielposition mit Toleranz 0,05 und braucht ein zweites Kommentarargument. `@Point` / `@Punkt` mit `fix` liefert dagegen einen festen Punkt zum Ablesen.
+- [lia-mathpath, Z. 76–251](https://github.com/MINT-the-GAP/lia-mathpath/blob/45845f9c1f45d65c5e3a595a0cfbe9a96dca18f8/README.md#L76-L251) — Mathpath kann `@ADetails` selbst bereitstellen. Für gemeinsame Auswertung Freeze ab 1.0.1. Die SchulLia-Reihenfolge bleibt Freeze vor Mathpath. `@Lernpfad` liest den Lernstand und gehört bei gemeinsamem Import auf eine eigene normale Folie (Z. 301–383), nicht in den festen Wochenfooter.
+- [lia-pentominos, Z. 300–392](https://github.com/MINT-the-GAP/lia-pentominos/blob/42038044c5c79e92bd6ff666a839a21fc6468031/README.md#L300-L392) — `@PentominoDockQuizAuswahlN` begrenzt die Steinauswahl im negativen Zahlenfeld. `@PentominoQuizN` prüft einen Stein auf diesem Feld. Vor einem eigenen Summenprüfer die Quizvarianten prüfen.
+
+### Coordinate nach Lernhandlung
+
+Die [geprüften Aufgabenblöcke](authoring-examples.md) zeigen die vollständige
+Einbettung. Die folgenden Zeilen beziehen sich auf die oben verlinkte
+Coordinate-README. Für interaktive Boards JSXGraph vor Coordinate importieren.
+Verwende ein Board mit eindeutiger ID, dann Material und Werkzeuge, sichtbaren
+Auftrag, Prüfung, Hinweise und Bewertung. `spec` in Backticks schreiben.
+
+| Bedarf | Vertrag und README-Zeilen |
+|---|---|
+| Vorgegebener Graph | `@PlotFunction` / `@PlotFunktion` (408–409, 1847 ff.) stellt Material dar. `@PlotInput` zeichnet eine Live-Eingabe, `@Table` koppelt Werte ans Board. Beide ersetzen keine Prüfung. |
+| Zielposition oder Graph | `@ErzeugePunkt` mit `Board;Name;ZielX;ZielY` und Quizkommentar, mindestens `<!-- -->`. Für Punkte auf Graphen die Ein- oder Mehrpunktvarianten ab Z. 1969 und 2002. |
+| Werkzeuge | `@DGS` ab Z. 2057. 910 Freihand, 920 Radierer, 930 Regression. 300 unterdrückt Messwerte, 400 nur den Export. 100 und 200 schließen sich aus (2321–2364). |
+| Auftrag im Vollbild | `@Vollbildnotiz` / `@FullscreenNote` (2445 ff.) nimmt Board-ID und sichtbaren LiaScript-Inhalt getrennt entgegen. Einzeilig einfache, mehrzeilig dreifache Backticks. Vorhandenes Vollbild über DGS, Regression oder Schar nutzen. |
+| Zeichnung prüfen | `@Rekonstruktion` / `@Reconstruction` mit `Board;Zielterm;Toleranz`. `@RekonstruktionMitOptionen` / `@ReconstructionWithOptions` erhalten als zweites Argument einen Quizkommentar. Direkte Freihandprüfung nutzt 150 Prozent der Toleranz, Graphobjekte den angegebenen Wert (508–511, 2860 ff.). |
+| Dasselbe Polygon | `@KoordQuiz`, `@GeometrieQuiz`, `@CoordinateQuiz`, `@GeometryQuiz` mit `Board;Eckenzahl;Bedingung;Bedingung` und Quizkommentar. Konstruktion, Form, Fläche und Umfang werden gemeinsam geprüft (2619–2765). Für eine einzelne Bedingung ab Z. 2491 und 2541. |
+| Rein statische Abbildung | [Z. 906–937](https://github.com/MINT-the-GAP/lia-coordinate/blob/5fb41bf2af90086098cd3ce3d8c04807269026b7/README.md#L906-L937) und [statische Exporte](https://github.com/MINT-the-GAP/lia-coordinate/blob/5fb41bf2af90086098cd3ce3d8c04807269026b7/README.static.md). Nur statische 2D-Boards und ihr Teilumfang, ohne zweiten Coordinate-Import. |
+| Räumliche Konstruktion | Ab Z. 1051 `@Point3D` / `@Punkt3D` und räumliche Objekte. Für räumliche Prüfungen die speziellen Konstruktionstypen ab Z. 1349 und deren deutsche und englische Namen in Z. 483–486 prüfen. Keine 2D-Signatur übertragen. |
+
+
 Diese Referenz deckt die öffentlichen Makros der sieben unten gepinnten
 Templates ab. Sie ist ein Auswahl- und Optionsgedächtnis; vor konkreter
-Generierung die passende lokale Originalstelle lesen. Die vollständigen
+Generierung die passende lokale Originalstelle lesen. Die früheren
 READMEs wurden statisch geprüft, bei zusätzlichen Parseroptionen außerdem die
 genannten Implementierungsstellen. Private Hilfsmakros mit abschließendem
 Unterstrich, DOM-Marker und Runtime-Funktionen sind keine zusätzlichen
@@ -64,7 +99,7 @@ Lokale Dateien liegen unter `corpus/sources/<source-dir>/files/`.
 Importbelege: OCR `README.md:81–91,195,372–378`; KO `README.md:341–354`;
 MA `README.md:345–369`; MP `README.md:44–63`; PE `README.md:149–187`;
 AL `README.md:18,238–244`; JX `README.md:14–15,68–74`.
-Verschachtelte Imports nicht voraussetzen. Nur verwendete Templates
+Verschachtelte Imports nicht voraussetzen. Außerhalb des Sammlungskopfs nur verwendete Templates
 importieren. Gepinnte READMEs bedeuten allein noch keine vollständig gepinnte
 transitive Laufzeit: Templateköpfe enthalten teils bewegliche Fremdimporte.
 
@@ -72,7 +107,7 @@ transitive Laufzeit: Templateköpfe enthalten teils bewegliche Fremdimporte.
 
 | Öffentlicher Aufruf | Optionen und Einsatz | Beleg |
 |---|---|---|
-| `@canvas` | Parameterlos unmittelbar unter ein bestehendes Antwortfeld. Handschrifteingabe; kein neues Quiz und kein fachlicher Validator. Auswahlrechteck überträgt den erkannten mathematischen Ausdruck in das Feld. | OCR `README.md:20–34,97–125` |
+| `@canvas` | Parameterlos direkt hinter das bestehende Antwortfeld auf derselben Zeile. Handschrifteingabe; kein neues Quiz und kein fachlicher Validator. Auswahlrechteck überträgt den erkannten mathematischen Ausdruck in das Feld. | OCR `README.md:20–34,97–125` |
 | `@BerechneOCR(aufgabe[, optionen])` | Genau ein natives Quiz für vollständigen Rechenweg samt Validator. Aufgabe in Backticks, besonders bei Kommata oder Klammern. Zweites Argument `1`/`0` schaltet Zeilenfeedback ein/aus; alternativ enthält ein gemeinsames Backtick-Argument die benannten Optionen. Quizattribute unmittelbar davor, native `[[?]]`-Hinweise unmittelbar danach. Keine separate detaillierte Lösung anhängen. | OCR `README.md:36–54,136–331` |
 
 Die benannten Optionen stehen gemeinsam in **einem** Backtick-Argument und
@@ -136,7 +171,7 @@ Quelle: MA `README.md:11–198,254–369`.
 | Öffentlicher Aufruf / Integration | Optionen und Einsatz | Beleg |
 |---|---|---|
 | `@Explain(thema)` | Erklärungskurs aus `Explain.md` im Overlay; Thema vorher nachweisen. Manuell auch ohne Quiz/Freeze. | MP `README.md:10,102–163` |
-| `@Explain` | Automatisches Thema aus `@ADetails`, mehrere Themen dort kommasepariert. FreezeREADME und MathPath direkt importieren. Nativer Hint etwa `[[?]] @Explain`. | MP `README.md:44–63,118–163` |
+| `@Explain` | Automatisches Thema aus `@ADetails`, mehrere Themen dort kommasepariert. Im SchulLia-Profil Freeze vor MathPath direkt importieren. Für die Kataloglücke gilt der [Ausgabevertrag](authoring-contract.md#explain-verbindlich-anbinden). Nativer Hint etwa `[[?]] @Explain`. | MP `README.md:44–63,118–163` |
 | `@tooltip(on)`, `@tooltip(off)` | Automatische Glossarmarkierung an/aus bis zum nächsten Aufruf. `off` deaktiviert weder manuelle `data-lia-term`-Elemente noch Explain. | MP `README.md:12,199–231` |
 | `*Glossarbegriff*`, `data-lia-term`, `class="notip"` | Vorhandene Glossarbegriffe/Aliasformen; kursive Volltreffer ohne Satzzeichen im `<em>`. `notip` sperrt auch manuelle Markierungen. TOC bleibt ohne Tooltips. | MP `README.md:66–99,166–177` |
 

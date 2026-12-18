@@ -11,7 +11,7 @@ die [Template-Auswahl](template-options.md). Gamification wird ausschließlich
 
 Der Stilführer unterstützt Entscheidungen; er ist weder ein vollständiger
 [Aufgabenarchetypen-Katalog](task-archetypes.md) noch ein starres Layoutschema.
-Wähle bei vollständigen Wochen- und Mehr-Aufgaben-Kursen zuvor ein passendes
+Wähle für jedes vollständige Dokument einschließlich der Einzelaufgabe ein passendes
 [Kurskompositionsprofil](course-composition-profiles.md) und dort anschließend
 für jede Lernhandlung nach Antwortform die technische Grundstruktur. Eine
 ausdrückliche Nutzervorgabe darf bevorzugte Standards und Varianten ändern,
@@ -49,7 +49,71 @@ fachlich Zulässigen, dann verbindlicher Vertrag und aktuelle API, danach
 bevorzugter Autorenstandard. Korpusbeispiele belegen Möglichkeiten; sie
 überschreiben keine neuere kanonische Regel.
 
-## Evidenzbasis und Grenzen
+## Originale auswählen
+
+1. Ordne jeder zentralen Lernhandlung eine konkrete Eingabe und Prüfung zu.
+   Suchbeispiele für den öffentlichen Index vom Stamm aus:
+
+   ```text
+   python scripts/search_knowledge.py search --examples single --macro ErzeugePunkt --usage-context task-content --limit 6
+   python scripts/search_knowledge.py search Graphen --examples task --quiz-type template_quiz --limit 6
+   python scripts/search_knowledge.py search --examples weekly --path 6/Deutsch --limit 6
+   ```
+
+2. Ein prägendes Original liefert den Aufbau. Ergänzende Originale belegen
+   andere Handlungen. Zähle pro Datei und nahezu gleicher Serie höchstens
+   einen unabhängigen Beleg. Die Suchhilfe fasst ähnliche Titel zusammen.
+   Prüfe zusätzlich Handlung, Stufe, Fach, Umfang und Aufbau von Hand.
+   Ohne Treffer gezielt nach Alias, Dokument und Makro suchen, dann den
+   Quellabschnitt lesen. Eine Suchlücke belegt keine fehlende API.
+3. Lies Kopf, vollständige Seite mit Material, Teilaufgaben und Bewertung und
+   beim Kurs die gesamte Stationsfolge samt Abschluss. Prüfe vorgeschlagene
+   Originalgrenzen. Verwirf leere und unfertige Stationen, Test- und
+   Dokumentationsdateien, Definitionen und Skilltexte. Aus Teilentwürfen
+   eignen sich nur ausgearbeitete Abschnitte als Aufgabenbeispiel.
+4. Übernimm aus regulären Einzelaufgaben den Sammlungskopf, eine H1,
+   kurzen Auftrag, begründete Gradangaben, Flex-Gruppen, Hilfen und BE.
+   Bei Wochenkursen orientiere Ausstattung, Dichte, Variation und Reflexion
+   an fertigen fachnahen Wochenkursen. Übernimm keine Spielmechaniken.
+   Andere Kurse verwenden ihr Kompositionsprofil und direkte Funktionsimporte.
+   Bei fehlenden Fachbeispielen kennzeichne den strukturellen Transfer.
+   Fragmente übernehmen genau einen zum Ziel passenden Block ohne neuen Kopf.
+   Bei der Übergabe Abweichungen in Importen, Material, Bedienung und
+   Lösungsumfang begründen.
+
+## Befund am 18. Dezember 2026
+
+Aus dem öffentlichen Index mit Parser 4 und erweiterter Operatorentaxonomie,
+Aufgabensammlung `f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab` und
+Wochenaufgabe `74da9e0da89d69ee00e9dddc97e395be2d8b9cff`. Die engeren
+Filter entsprechen den unten genannten Pfadfamilien mit erkanntem Inhalt,
+ohne dynamische Erzeugung, mit einer H1 ohne Unterseite bei Einzelaufgaben
+und mit Fachpfad, Aufgaben, Reflexion und Abgabe bei Wochenkursen.
+
+| Familie | Dateien | Parserblöcke | Dateien mit Flex-Klassen | Dateien mit mathematischem Unterstrichlabel | Operatorwarnungen |
+|---|---:|---:|---:|---:|---:|
+| reguläre Einzelaufgaben | 1.565 | 3.005 | 1.202 | 905 | 536 |
+| Wochenrahmen ohne Platzhalterstationen | 48 | 1.243 | 48 | 47 | 7 |
+
+1.525 Einzelaufgaben haben dieselbe 16er-Ausstattung. Davon führen nur 307
+Freeze vor Mathpath auf. Verwende die geprüfte Reihenfolge im Sammlungskopf.
+Alle 1.565 haben beide Gradbilder. 1.512 enthalten `@ADetails`, 1.488 `@Explain`
+und 1.414 `@resetter`. Bei den 48 Wochenrahmen sind es 47, 47 und sechs.
+Die Operatorwarnungen vergleichen Metadaten und sichtbaren Wortlaut.
+Beispielsweise kann zu einem als „Zeichnen“ markierten Board ein konkreter
+Auftrag „Ziehe“ gehören. Prüfe beides am Original.
+Bei 93 Wochenrahmen enthalten 45 je zwei Platzhalter. Von den übrigen
+48 haben 41 sechs nummerierte Stationen. Die übrigen sieben haben je sieben.
+Alle 48 importieren auch lia-loot. Die Importzahl ist daher kein Ziel für den
+Basiskurs. Zähle eine Station nach ihrer H2, einen Teil nach der eigenständigen
+Lernhandlung und einen Parserblock nach der erkannten Aufforderung.
+Die 48 Wochenrahmen umfassen 295 nummerierte Stationen. Eine reine
+Zeilensuche findet 4.776 Buchstabenlabels in den Einzelaufgaben und 1.860 in
+den Wochenrahmen. Sie erfasst weder eine vollständige Zahl eigenständiger
+Handlungen noch alle in Makros eingebetteten Labels. Beispiel für drei Teile auf einer
+Seite ist [Aufgabe 0013, Z. 36–103](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/04_Funktionen/03_Lineare_Funktionen/Aufgabe_0013.md#L36-L103).
+
+## Historische Vergleichswerte
 
 Die folgenden statistischen Befunde sind auf zwei lokale Snapshots gepinnt:
 
@@ -87,8 +151,8 @@ Beobachtete Näherungswerte in dieser Menge:
   H2/H3. Ein regulärer Wochenkurs besitzt im Median zwei H1, sieben H2 und
   keine H3; auch das 90. Perzentil enthält keine H3.
 - Beide Bestände importieren im Median 16 Templates pro aufgabentragender
-  Datei. Das ist ein historisches Sammelimportmuster und ausdrücklich **kein**
-  Sollwert für neue Kurse.
+  Datei. Für die Aufgabensammlung gilt inzwischen der geprüfte Sammlungskopf.
+  Wochenkurse haben keine feste Importzahl.
 
 Der Parser meldet in der gefilterten Aufgabensammlung 499 mögliche
 `operator_mismatch`-Vorkommen und in den Wochenkursen acht. Solche Meldungen
@@ -124,12 +188,14 @@ müssen zusammenpassen. Eine Fettschrift allein klassifiziert keinen Operator.
 
 ### Kleine Teilaufgaben und responsive Anordnung
 
-Kurze zusammengehörige Teilaufgaben bleiben auf derselben sinnvollen Seite und
-erhalten Kennzeichnungen wie `**a)**`, `**b)**` und `**c)**` statt eigener
-Hash-Überschriften. Historische Originale verwenden auch unterstrichene
-LaTeX-Labels wie `__$a)\;\;$__`; für neue gewöhnliche Labels ist die schlichte
-Fettkennzeichnung aus dem Ausgabevertrag besser lesbar. Mathematische
-Formatierung bleibt zulässig, wenn sie selbst Inhalt trägt.
+Kennzeichne kurze Teile einer neuen Aufgabenfamilie mit `**$a)\;\;$**`,
+`**$b)\;\;$**` usw. Behalte in Vorlagen auch `__$a)\;\;$__`, `**$a)$**`
+und `**a)**` bei. Ein Verweis auf b) im Satz ist kein neuer Teil.
+Bevorzuge für parallele kurze Aufgaben den [DynFlex-Aufbau der Beispiele](authoring-examples.md).
+Für neue Aufgaben der Sammlung gehören die beiden Gradangaben vor den Auftrag,
+wenn Vernetzungs- und Schwierigkeitsgrad belastbar bestimmt sind. Prüfe die
+Dateien unter `pics/grad/` und `pics/sgrad/`, Alt-Texte und Metadaten.
+Bei unbekannten Graden keine Bilder raten, die offene Einstufung im Bericht nennen.
 
 Verwende DynFlex, wenn Material und Aufgaben oder mehrere kurze Teilaufgaben
 auf unterschiedlichen Bildschirmgrößen sinnvoll nebeneinander beziehungsweise
@@ -145,9 +211,9 @@ zugehörige Hint-Zeilen bilden die im Ausgabevertrag definierte ungetrennte
 Quizkette. Ein konkreter Hinweis unterstützt den nächsten sinnvollen
 Bearbeitungsschritt, ohne die vollständige Lösung vorwegzunehmen.
 
-Für neue bewertbare Aufgaben mit `@ADetails` bleibt `[[?]] @Explain` nach dem
-Ausgabevertrag verbindlich. Das ist auch dann maßgeblich, wenn ältere
-Wochenaufgaben nur einen konkreten Hint enthalten. Verwende eine erklärende
+Die Explain-Pflicht und die einzige Ausnahme bei belegter Kataloglücke
+stehen im [Ausgabevertrag](authoring-contract.md#explain-verbindlich-anbinden).
+Ein fehlender Link in einer älteren Aufgabe ist kein Nachweis. Verwende eine erklärende
 Musterlösung, wenn das Lernziel einen Rechenweg, eine Begründung, einen
 Vergleich oder eine fachliche Deutung umfasst. Bei reinen Erkennungs- oder
 Auswahlhandlungen kann eine präzise Rückmeldung genügen. Ergänze keine zweite
@@ -238,11 +304,10 @@ Verfügbarkeit:
 Lies für Syntax, Optionen, Abhängigkeiten und weitere Familien die vollständige
 [Template-Auswahl](template-options.md) und nur die dort passend gerouteten
 Detailreferenzen. Familienähnlichkeit entsteht durch den wiedererkennbaren
-Aufgabenrhythmus und die passende Lernhandlung, nicht durch einen kopierten
-Sammelheader. `lia-board-mode`, die Profilimporte und alle weiteren direkten
-Imports folgen ausschließlich dem aktuellen Ausgabevertrag. Ein Template ohne
-verwendete Funktion oder benötigten importgesteuerten Effekt wird nicht als
-Dekoration importiert.
+Aufgabenrhythmus und die passende Lernhandlung. `lia-board-mode`, die
+Profilimporte und alle weiteren direkten Imports folgen dem aktuellen
+Ausgabevertrag. Außerhalb der vereinbarten Ausstattung begründet eine
+verwendete Funktion oder ein benötigter importgesteuerter Effekt jeden Import.
 
 ## Messbare Stilmerkmale
 
@@ -259,11 +324,11 @@ Zahlenobergrenze.
 | Frageposition | verbindlich | statisch: Aufgabenabsatz direkt vor Quizkette prüfen | Material darf unmittelbar davor stehen | A1–A3 und W1–W3 |
 | Antwortform und Template | verbindlich / bevorzugt | statisch: Makro und Quiztyp inventarisieren; manuell: Lernhandlung abgleichen | natives Quiz oder anderes belegtes Template bei gleicher Eignung | Schätzen mit Toleranz A2, offene Begründung A3, Orthografie W2, CAS W1/W3 |
 | Konkreter Hinweis | bevorzugt | statisch: Hint vorhanden; manuell: nächster Schritt ohne vollständige Lösung | bei selbsterklärender reiner Auswahl kann präzises Feedback genügen | W1–W3; A1/A2 zeigen zusätzlich den historischen `@Explain`-Weg |
-| `@Explain` bei `@ADetails` | verbindlich für neue Inhalte | statisch: beide im selben Aufgabenblock und Thema belegt | entfällt nur, wenn kein bewertbarer `@ADetails`-Block entsteht | aktueller Ausgabevertrag; ältere W1/W2 sind keine Ausnahme |
+| `@Explain` bei `@ADetails` | verbindlich für neue Inhalte | statisch: beide im selben Aufgabenblock und Thema belegt | Ausnahme bei dokumentierter Kataloglücke gemäß Ausgabevertrag | aktueller Ausgabevertrag; ältere W1/W2 sind keine Ausnahme |
 | Operatorgerechte Lösung oder gleichwertiges Feedback | verbindlich für neue bewertbare Aufgaben | statisch: Lösungsblock oder belegte Makrolösung sowie eindeutig zu knappe Lösung erkennen; manuell: fachliche Vollständigkeit und exakte Aufgabenpassung prüfen | Umfang richtet sich nach Operator und Antwortform; vollständige Template-Lösung ersetzt den manuellen Block | Rechenwege W1/W3; Kriterien und Musterlösung A3 |
 | BE und Themen | verbindlich bei bewerteten SchulLia-Aufgaben | statisch: `@ADetails` und Bezug zum Quizblock; manuell: Angemessenheit prüfen | unabhängige Teilaufgaben dürfen getrennte Angaben tragen | A1–A3 und W1–W3 |
-| DynFlex | akzeptable Variante | statisch: Containergrenzen; manuell: responsiven Nutzen prüfen | lineare Folge bei Lesetext, Erklärung oder Abhängigkeit | 59,6 Prozent beziehungsweise 64,5 Prozent; A1/A2 und W1–W3 |
-| direkte Imports | verbindlich | statisch: Verbraucher, Direktimport, Reihenfolge und Duplikate prüfen | nur Profilbasis plus tatsächlich benötigte Funktionen | Median 16 ist beobachteter Altbestand, ausdrücklich kein Sollwert |
+| DynFlex | bevorzugt für parallele kurze Teile | statisch: Containergrenzen; manuell: responsiven Nutzen prüfen | lineare Folge bei Lesetext, Erklärung oder Abhängigkeit | 59,6 Prozent beziehungsweise 64,5 Prozent; A1/A2 und W1–W3 |
+| direkte Imports | verbindlich | statisch: Verbraucher, Direktimport, Reihenfolge und Duplikate prüfen | Sammlungskopf oder Profilbasis plus benötigte Funktionen | 16 Anbieter im Sammlungskopf, keine Quote für Wochenkurse |
 | Selbsteinschätzung und Abgabe | verbindlich im Profil `weekly` | statisch: Reihenfolge und Footer; manuell: passende Reflexionsfragen | zusätzliche thematische Reflexion bei breiten Kursen | W1/W2 kurz, W3 stationsbezogen |
 | Lernprogression und Belastung | bevorzugt | manuell: vollständigen Lernweg aus Lernendensicht durchlaufen | fach- und lerngruppenabhängig, keine universelle Quote | Vergleich der vollständigen Kurse W1–W3 |
 
@@ -273,7 +338,7 @@ Zahlenobergrenze.
   Leerzeichen nach `#`.
 - H3-Seiten für einzelne kurze Teilaufgaben, Hinweise, Lösungen oder
   Punkteangaben sowie dekorative oder leere Strukturseiten.
-- Pauschale Sammelimporte oder das Vertrauen auf transitive Imports.
+- Ungeprüfte Kopfkopien oder das Vertrauen auf transitive Imports.
 - Ein Template ohne passende Lernhandlung oder ein komplexeres Template nur
   zur optischen Abwechslung.
 - Nur ein Endergebnis, obwohl der Operator eine Erklärung, Begründung,
@@ -286,7 +351,7 @@ Zahlenobergrenze.
 - Erhebung einer statistischen Häufigkeit zum Musswert ohne fachliche,
   technische oder nutzerseitige Begründung.
 - Übernahme eines älteren Bestandsmusters entgegen einer aktuelleren
-  kanonischen Regel, etwa fehlendes `@Explain` trotz neuem `@ADetails`.
+  kanonischen Regel, etwa fehlendes `@Explain` trotz passendem Katalogtreffer.
 
 ## Kuratierte Belege
 
@@ -295,7 +360,7 @@ Zeilenangaben gelten nur für den genannten Commit.
 
 | ID | Original und Zeilen | Belegter Aspekt | Grenze der Übernahme |
 |---|---|---|---|
-| A1 | Aufgabensammlung, `01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md`, [53–120](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md#L53-L120) | Operator, kurze Rechenteilaufgaben, DynFlex, Eingabe, Explain, Reset und BE | Sammelimporte und historische Leerzeilen nicht übernehmen |
+| A1 | Aufgabensammlung, `01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md`, [53–120](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md#L53-L120) | Operator, kurze Rechenteilaufgaben, DynFlex, Eingabe, Explain, Reset und BE | geprüfte Importreihenfolge und heutige Leerzeilen anwenden |
 | A2 | Aufgabensammlung, `01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0057.md`, [55–104](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0057.md#L55-L104) | Bildmaterial, zwei Teilaufgaben, Canvas und Toleranzvalidator | keine allgemeine Pflicht zu Bildern, Timer oder DynFlex |
 | A3 | Aufgabensammlung, `02_Geometrie/07_Kongruenz/Aufgabe_0028.md`, [38–68](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/02_Geometrie/07_Kongruenz/Aufgabe_0028.md#L38-L68) | offene Begründung mit Kriterien, Coverage, Musterlösung und BE | konkrete Schwellen und Kriterien bleiben aufgabenspezifisch |
 | W1 | Wochenaufgabe, `5/Mathematik/Lia5_09.md`, [111–200](https://github.com/MINT-the-GAP/Wochenaufgabe/blob/03e72a48a5ccfc46d91ea6770d54dfc9cec05efb/5/Mathematik/Lia5_09.md#L111-L200) und [1238–1257](https://github.com/MINT-the-GAP/Wochenaufgabe/blob/03e72a48a5ccfc46d91ea6770d54dfc9cec05efb/5/Mathematik/Lia5_09.md#L1238-L1257) | thematische H2-Station, Rechenteilaufgaben, konkrete Hinweise, Lösungen, Reflexion und Abgabe | Loot und fehlendes Explain in älteren Blöcken nicht als Basiskursstandard übernehmen |

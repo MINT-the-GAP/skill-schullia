@@ -23,16 +23,14 @@ Die Auswertung ist auf diese lokalen Quellrevisionen gepinnt:
 - `MINT-the-GAP/Wochenaufgabe`, Commit
   `03e72a48a5ccfc46d91ea6770d54dfc9cec05efb`.
 
-Für Wochenkurse wurde das Pfadmuster
-`Klasse/Fach/LiaKlasse_Woche.md` verwendet. Ein Kurs zählt nur, wenn er
-mindestens eine reguläre H2-Aufgabenstation, die Selbsteinschätzung und die
-H1-Abgabe besitzt sowie erkannte Aufgabeninhalte enthält. Dateien mit
-`contains_dynamic_random_generation`, unvollständige Rahmen, Platzhalter ohne
-Aufgabenblöcke und Sonderpfade wurden ausgeschlossen. Von den regulär benannten
-Kandidaten blieben 93 vollständige Kurse: 45 Mathematikkurse der Klassen 5–6,
-42 Deutschkurse der Klassen 5–6 und sechs Mathematikkurse der Klassen 9 und 11.
-Weitere 19 Dateien hatten keinen vollständigen Wochenrahmen, 123 keine
-erkannten Aufgabenblöcke.
+**Aktuelle Auswahl.** Prüfe zusätzlich zu Profil und Umfang jeden vorgesehenen
+Aufgabenabschnitt. Die 93 historischen Wochenrahmen sind keine Liste
+freigegebener vollständiger Vorbilder. 45 enthielten bei der Nachprüfung
+Platzhalter zwischen ausgearbeiteten Stationen. Nimm sie nur für einzelne
+fertige Abschnitte. Siehe [Auswahl und Nachprüfung](authoring-style.md#originale-auswählen).
+Der engere Vergleich umfasst 23 Mathematik- und 19 Deutschkurse in 5–6 sowie
+sechs Mathematikkurse in 9 und 11. Die folgenden historischen Spannweiten
+und Blockzahlen bleiben Beobachtungen ihrer jeweiligen Stichprobe.
 
 Für vollständige Ein-Aufgaben-Kurse der Aufgabensammlung wurden reguläre
 `.../Aufgabe_NNNN.md`-Pfade mit Hauptkopf, genau einer H1, keiner tieferen
@@ -206,8 +204,8 @@ technikärmere Rubrikvariante.
 
 ### Layout und Seitengliederung
 
-Fachliche Stationen sind H2-Seiten. Kurze Teilaufgaben bleiben als `**a)**`,
-`**b)**` und `**c)**` auf derselben Seite. DynFlex eignet sich für
+Fachliche Stationen sind H2-Seiten. Kurze Teilaufgaben bleiben als `**$a)\;\;$**`,
+`**$b)\;\;$**` und `**$c)\;\;$**` auf derselben Seite. DynFlex eignet sich für
 nebeneinander sinnvolle, kurze Aufgaben oder Material plus Auftrag; längere
 Sachtexte, Herleitungen und voneinander abhängige Schritte bleiben linear.
 Bilder, Diagramme und Boards erhalten zugängliche Alternativen und genügend
@@ -382,7 +380,7 @@ nicht enthalten.
 ### Layout und Seitengliederung
 
 Jede H2-Station bezeichnet einen echten Aufgabenbereich. Kurze Sätze,
-Wortlisten oder Teilfragen erhalten `**a)**` statt H3. Längere Lesetexte,
+Wortlisten oder Teilfragen erhalten `**$a)\;\;$**` statt H3. Längere Lesetexte,
 Gedichte und zusammenhängende Erklärungen bleiben linear. DynFlex ist bei
 kurzen unabhängigen Sätzen oder Wortpaaren geeignet, nicht für breite
 Lesetexte. Markerlegenden nennen Kategorie und Farbe textlich; Audioaufgaben
@@ -561,7 +559,7 @@ Ausnahme. Offene Antworten erhalten Kriterien und eine technikärmere Rubrik.
 ### Layout und Seitengliederung
 
 H2 bezeichnet eine fachliche Station. Kurze Rechenschritte und Teilaufgaben
-bleiben mit `**a)**` usw. auf derselben Seite. Breite Tabellen, Boards und
+bleiben mit `**$a)\;\;$**` usw. auf derselben Seite. Breite Tabellen, Boards und
 Graphen werden mobil geprüft und nicht ohne Nutzen in DynFlex gezwängt.
 Längere Herleitungen, Datenmaterial und Begründungen bleiben linear. H3 ist
 nur für eine substanzielle eigenständige Unterseite zulässig, nicht für einen
@@ -642,7 +640,7 @@ Bewertete Teilblöcke liegen im Median bei 4, Interquartilsbereich 2–6.
 DynFlex-bezogene Aufgabenblöcke liegen im Median bei 1. Native Antwortformen
 erscheinen in 1.126 Kursen, mehrteilige Strukturen in 1.115, CAS-Prüfung in
 546, Koordinatenhandlungen in 85 und Toleranz in 28. Die alte Sammlung nutzt
-Sammelheader; deren Importzahl ist ausdrücklich kein Sollwert.
+wiederkehrende Köpfe. Für neue Aufgaben gilt die Ausstattung unten.
 
 **Manuell geprüftes Gestaltungsmerkmal:** Die kuratierten Originale beginnen
 mit einem präzisen Titel, nennen Material und Operator knapp, bündeln kurze
@@ -657,7 +655,7 @@ den Kurs länger wirken zu lassen.
 
 **Technische Mussregel:** Ein neuer Ein-Aufgaben-Kurs folgt dem aktuellen
 `course`-Vertrag, nicht dem historischen Header: genau ein Hauptkopf,
-`lia-board-mode`, nur benötigte Direktimporte, aktuelle Explain-/Einheiten- und
+Sammlungskopf oder begründete Variante, aktuelle Explain-/Einheiten- und
 Leerzeilenregeln. Eine Selbsteinschätzung oder Abgabe ist im Profil `course`
 nicht automatisch Pflicht.
 
@@ -676,7 +674,7 @@ nicht automatisch Pflicht.
 
 Grundfolge: Hauptkopf → H1 → Material/kurze Einleitung → Arbeitsauftrag →
 Antwort/Prüfung → Hint → Lösung oder Feedback → gegebenenfalls BE. Bei
-Teilaufgaben: gemeinsamer Auftrag → `**a)**`, `**b)**` … mit je passender
+Teilaufgaben: gemeinsamer Auftrag → `**$a)\;\;$**`, `**$b)\;\;$**` … mit je passender
 Prüfung → gemeinsamer oder getrennter fachlicher Abschluss.
 
 ### Umfang und Dichte
@@ -727,7 +725,7 @@ eine technikärmere Rubrikvariante.
 
 ### Layout und Seitengliederung
 
-Die eine H1 ist die Kursseite. Kurze Teilaufgaben verwenden `**a)**`, `**b)**`
+Die eine H1 ist die Kursseite. Kurze Teilaufgaben verwenden `**$a)\;\;$**`, `**$b)\;\;$**`
 usw. und keine H2/H3. Nur eine belegte technische Abschnittsgrenze oder eine
 tatsächlich eigenständige Seite rechtfertigt eine tiefere Hash-Überschrift; in
 diesem Fall ist zu prüfen, ob weiterhin ein Ein-Aufgaben-Kurs vorliegt.
@@ -735,11 +733,13 @@ Material steht unmittelbar vor dem Auftrag, die Frage unmittelbar vor dem Quiz.
 
 ### Template- und Importfolgen
 
-Der vollständige `course` importiert `lia-board-mode` direkt und genau einmal.
-Weitere Imports folgen ausschließlich dem gewählten Archetyp und dessen
-Abhängigkeiten. Die 16 historischen Sammelimporte vieler Originale werden
-nicht reproduziert. Native Quizze sind ausdrücklich zulässig. Der Basiskurs
-enthält kein Gamification-Import.
+Verwende den [Sammlungskopf](../assets/schullia-collection-template.md)
+mit den 16 vorgesehenen Anbietern und bei Bedarf weiteren direkten
+Abhängigkeiten. Prüfe mit `--profile course --collection --strict`.
+Vorrang und Ausnahmen für Bestandsrahmen, ausdrücklich native oder schlanke
+Aufträge und technische Abweichungen regelt der
+[Importvertrag](authoring-contract.md#profil--und-funktionsimportvertrag).
+Grade nur belegt vergeben. Parallele Teile bevorzugt mit DynFlex gruppieren.
 
 ### Varianten
 
@@ -756,7 +756,7 @@ enthält kein Gamification-Import.
 ### Grenzen und Anti-Patterns
 
 Kein `task`-Fragment ohne ausdrücklichen Wunsch, kein zweiter Hauptkopf, keine
-H2/H3 pro kurzer Teilfrage, kein Sammelheader, keine künstliche
+H2/H3 pro kurzer Teilfrage, keine ungeprüfte Kopfkopie, keine künstliche
 Templatevielfalt und keine Vermischung unabhängiger Lernhandlungen in einem
 Quiz. Ergänze weder Wochenfooter noch Gamification, nur weil historische
 Kurse sie an anderer Stelle verwenden. Timerwerte liefern keine Zeitnorm.
@@ -768,7 +768,7 @@ Alle Links verwenden Commit
 
 | Original | Kursstart und Gliederung | ausgewählte Aufgabenstationen | Selbsteinschätzung / Abschluss | Beleg und Grenze |
 |---|---|---|---|---|
-| [`01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md`](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md#L53-L120) | eine H1 Z. 53 | gemeinsamer Operator und vier kurze Teilaufgaben Z. 56–120 | nicht vorhanden; `course` verlangt keinen Wochenabschluss | belegt kompakten Mehrteilauftrag; Sammelheader, Timer und historische Leerzeilen nicht übernehmen; keine Parserwarnung |
+| [`01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md`](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md#L53-L120) | eine H1 Z. 53 | gemeinsamer Operator und vier kurze Teilaufgaben Z. 56–120 | nicht vorhanden; `course` verlangt keinen Wochenabschluss | belegt kompakten Mehrteilauftrag; Ausstattung nach Vertrag, Timer nach Bedarf und Leerzeilen nach Syntax; keine Parserwarnung |
 | [`01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0057.md`](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0057.md#L55-L104) | eine H1 Z. 55 | zwei Bildschätzungen mit Toleranz Z. 58–104 | nicht vorhanden | belegt Material plus passende Toleranzantwort; Alternativtext und Toleranz fachlich prüfen, Sammelheader nicht übernehmen; keine Parserwarnung |
 | [`02_Geometrie/07_Kongruenz/Aufgabe_0028.md`](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/c9ac1585a0545a54a185de885c272da3e4aacbef/02_Geometrie/07_Kongruenz/Aufgabe_0028.md#L38-L68) | eine H1 Z. 38 | Material und offene Begründung Z. 41–68 | nicht vorhanden | belegt fokussierte offene Aufgabe mit Kriterien und Lösung; konkrete Schwellen bleiben aufgabenspezifisch; keine Parserwarnung |
 
@@ -950,7 +950,7 @@ keinen allgemeinen Abschlussstandard.
 1. Bestimme `weekly`, `course` oder ausdrücklich `task` nach dem
    Ausgabevertrag.
 2. Lies den Hausstil.
-3. Wähle bei einem vollständigen `weekly`- oder Mehr-Aufgaben-`course`-Kurs
+3. Wähle bei jedem vollständigen Kurs, auch einer Einzelaufgabe,
    genau ein passendes Kompositionsprofil; kombiniere das Profil bei einer
    ausgewiesenen Evidenzlücke mit `CP-FALLBACK-COURSE`.
 4. Begründe Umfang und Reihenfolge aus Nutzerauftrag, Lernziel, Lerngruppe und

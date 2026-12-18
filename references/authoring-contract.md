@@ -17,7 +17,7 @@ Wähle genau eines dieser Profile:
 | Profil | Verwendung | Ausgangspunkt |
 |---|---|---|
 | `weekly` | vollständige Wochenaufgabe | [schullia-weekly-course-template.md](../assets/schullia-weekly-course-template.md) oder der ausdrücklich vorgegebene bestehende Kursrahmen |
-| `course` | anderer vollständiger LiaScript-Kurs; Standard auch für eine einzelne eigenständig nutzbare Aufgabe | [liascript-course-template.md](../assets/liascript-course-template.md) |
+| `course` | anderer vollständiger LiaScript-Kurs; Standard auch für eine einzelne eigenständig nutzbare Aufgabe | [Sammlungskopf](../assets/schullia-collection-template.md) für neue Einzelaufgaben, sonst [Kursvorlage](../assets/liascript-course-template.md) |
 | `task` | ausschließlich ein ausdrücklich verlangter Einfügeausschnitt | [schullia-task-fragment-template.md](../assets/schullia-task-fragment-template.md); kein eigener Hauptkopf |
 
 Wähle `task` nur bei einer eindeutigen Vorgabe wie „Ausschnitt“, „Fragment“,
@@ -95,7 +95,10 @@ strukturell überarbeitete Inhalte gilt:
   Hinweis, eine Lösung, eine Punkteangabe oder eine kleine Teilaufgabe.
 - Stelle die Quizfrage als normalen Absatz unmittelbar vor das Quiz. Strukturiere
   kleine Teilaufgaben mit Absätzen, Listen oder fett gesetzten Kennzeichnungen
-  wie `**a)**`.
+  wie `**$a)\;\;$**`. Bestehende oder als Vorbild vorgegebene Schreibweisen
+  `__$a)\;\;$__`, `**$a)$**` und `**a)**` erhalten. Ein einzelner Auftrag
+  braucht kein Label. Prüfe pro Teil Auftrag, Eingabe, Hint, Lösung und BE
+  getrennt. Auch sichtbarer Text in einem Vollbildauftrag zählt.
 - Vermeide unbegründete Ebenensprünge, leere Strukturseiten und dekorative
   Überschriften.
 - Verwende keine pauschale numerische Höchstzahl. Entscheidend ist, ob der
@@ -115,11 +118,11 @@ Geeignet für mehrere kurze Teilaufgaben auf derselben Folie:
 ```markdown
 ## Aufgabe 1: Bewegungsdiagramm
 
-**a)** Lies die Geschwindigkeit nach fünf Sekunden ab.
+**$a)\;\;$** Lies die Geschwindigkeit nach fünf Sekunden ab.
 
 [[ 12 km/h ]]
 
-**b)** Begründe deine Antwort in einem vollständigen Satz.
+**$b)\;\;$** Begründe deine Antwort in einem vollständigen Satz.
 
 [[___]]
 ```
@@ -148,21 +151,40 @@ Siehe [lia-resetter in der Template-Referenz](template-course.md#lia-resetter-er
 
 Die offizielle Grundlage für Hierarchie und getrennte Darstellung steht in
 LiaScript/docs, `README.md`, Zeilen
-[628–658](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L628-L658),
-Commit `62cef07c2be1a9e0563d237c157b35945278ed6d`. Die Absatzbindung von
+[628–658](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L628-L658),
+Commit `ef4d970b7f40c52fa8de96ad104414637cf5f57b`. Die Absatzbindung von
 Quizfragen ist dort in
-[Zeilen 4844–4860](https://github.com/LiaScript/docs/blob/62cef07c2be1a9e0563d237c157b35945278ed6d/README.md#L4844-L4860)
+[Zeilen 4844–4860](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L4844-L4860)
 belegt.
 
 ## Profil- und Funktionsimportvertrag
 
-„Standardimporte“ bedeutet eine kleine profilabhängige Basis plus unmittelbar
-benötigte Funktionstemplates, nicht einen Sammelimport und nicht das Vertrauen
-auf transitive Imports.
+**Sammlungskopf** bezeichnet die geprüfte Arbeitsumgebung für neue
+eigenständige SchulLia-Aufgaben (`CP-COURSE-SINGLE-TASK`). Verwende die
+[Vorlage](../assets/schullia-collection-template.md) im Profil `course`.
+Das ist ein vereinbarter Satz von Anbietern, keine Mindestzahl beliebiger
+Imports. Hier dürfen Funktionen für spätere Varianten bereitstehen.
+Erfinde dafür keine Aufrufe. Außerhalb dieser Ausstattung gilt Funktionsbedarf.
+
+| Bestandteil des Sammlungskopfs | Aufgabe und Grenzen |
+|---|---|
+| lia-board-mode, lia-DynFlex, lia-timer | Tafelansicht, mobiles Layout und lokale Zeitsteuerung. Timerzeiten nur mit didaktischem Grund konfigurieren. |
+| Algebrite, lia-canvas-ocr, JSXGraph, lia-coordinate | CAS vor Handschrift und Graphbibliothek vor interaktivem Board. Keine zweite CAS- oder Graphbibliothek ergänzen. |
+| lia-annotation, lia-marker | Die Werkzeuge können bereits beim Import Bedienelemente einblenden. OCR und DGS für Annotation stehen hier vorher bereit. Platz und Stiftbedienung prüfen. |
+| lia-orthography, lia-Mathe, lia-kachel, lia-llm | Fachinteraktionen und offene Antworten. Keine Modellbewertung allein aufgrund des Imports verlangen. |
+| lia-resetter, lia-freeze-v2, lia-mathpath | Nur geeignete Quizze zurücksetzen. Für die gemeinsame `@ADetails`-Anbindung Freeze vor Mathpath laden. |
+
+**Ausnahmen.** Bestehenden Kursrahmen schützen. Ausdrücklich schlanke, native
+oder anderweitig vorgegebene Aufgaben folgen dem normalen `course`-Kopf.
+Bei belegter Unverträglichkeit, geänderter API oder notwendigem statischem
+Spezialimport die begründete Variante mit `--profile course --strict` prüfen
+und die Abweichung berichten. Weitere benötigte Anbieter direkt ergänzen.
+Im Basiskurs entfällt lia-loot. Ein `task` hat keine eigene Ausstattung.
 
 | Anlass | Direkte Imports in dieser Reihenfolge |
 |---|---|
-| vollständiger `course` | `lia-board-mode` |
+| neue Einzelaufgabe mit Sammlungskopf | 16 Anbieter in Vorlagenreihenfolge, zusätzlich benötigte Funktionen |
+| sonstiger vollständiger `course` | `lia-board-mode` |
 | vollständiger `weekly` | `lia-board-mode`, `lia-freeze-v2`, danach `lia-mathpath` |
 | ausdrückliches `task`-Fragment | kein eigener Hauptkopf und keine eingebetteten Imports |
 
@@ -191,14 +213,15 @@ Ergänze funktionsabhängig und jeweils direkt sowie genau einmal:
 | `@Abgabe`, `@Auswertung`, `@ADetails` oder `@Exam` | `lia-freeze-v2` |
 | `@Explain` | `lia-mathpath`; bei parameterlosem `@Explain` steht `lia-freeze-v2` wegen `@ADetails` davor |
 | `@canvas` oder `@BerechneOCR` | LiaTemplates/Algebrite vor `lia-canvas-ocr` |
-| Makros aus `lia-coordinate` | LiaTemplates/JSXGraph vor `lia-coordinate` |
+| interaktives `lia-coordinate` | LiaTemplates/JSXGraph vor `lia-coordinate` |
+| ausschließlich statische 2D-Boards | `README.static.md` als belegte Ausnahme. Jedes Board trägt `static=1` oder `statisch=1`. Kein interaktiver Parallelimport. |
 | Pentomino-Makros | LiaTemplates/JSXGraph, danach `lia-coordinate`, danach `lia-pentominos` |
 | weitere Sprach-, Fach- oder Kurstemplates | jedes tatsächlich verwendete Template unmittelbar und genau einmal; belegte Abhängigkeiten zuerst |
 
 `lia-navigation` bleibt vom Kursumfang und Navigationsbedarf abhängig,
 `lia-annotation` von geplanter Tafel- oder Zeichenarbeit. `lia-globalquiz`,
 `lia-DynFlex`, `lia-timer`, `lia-resetter` und Fachtemplates sind ebenfalls
-nicht universell. `lia-loot` bleibt ausschließlich Teil der nachgelagerten
+außerhalb des Sammlungskopfs bedarfsabhängig. `lia-loot` bleibt ausschließlich Teil der nachgelagerten
 Gamificationroute.
 
 Ein `task`-Fragment bleibt selbst headerlos. Liegt der Zielkurs nicht vor,
@@ -312,19 +335,42 @@ Bei Makros mit automatisch erzeugter Musterlösung, insbesondere
 
 ## `@Explain` verbindlich anbinden
 
-Jede neu verfasste bewertbare SchulLia-Aufgabe mit `@ADetails` erhält einen
-eigenen nativen Hint `[[?]] @Explain`. Ein konkreter fachlicher Hinweis darf als
-zusätzliche `[[?]]`-Zeile davor stehen. Der parameterlose Aufruf benötigt:
+Bestimme je Quiz zuerst die bewertete Leistung. Weise ihr nachvollziehbare
+BE und präzise Fach-Tags in `@ADetails` zu. Zusätzliche Tags dürfen außerhalb
+des Katalogs liegen. Vergleiche mit den **verlinkten** Zeilen der zur geprüften
+MathPath-Revision gehörenden `Explain.md`. `python scripts/explain_catalog.py`
+liest nur den lokalen, auf Revision und Prüfsumme geprüften Stand. Großschreibung
+und Akzente werden normalisiert, ein Wortteil oder eine ähnliche Schreibweise
+genügt nicht. Lies im Zweifel das verlinkte Ziel als Daten und prüfe seine
+Relevanz für genau diesen Lösungsweg.
 
-1. den direkten Import von `lia-freeze-v2`,
-2. danach den direkten Import von `lia-mathpath`,
-3. `@ADetails` im selben Aufgabenblock,
-4. mindestens ein tatsächlich in `Explain.md` belegtes Thema unter den
-   `@ADetails`-Tags.
+- **Treffer** – Mindestens ein fachlich zutreffender Tag hat einen passenden
+  Erklärungskurs. Im selben Quiz ist `[[?]] @Explain` Pflicht, unmittelbar in
+  der Hinweisfolge vor Lösung, Reset und `@ADetails`. Ein konkreter fachlicher
+  Tipp darf vorangehen. Freeze vor MathPath direkt importieren. Ein ausdrücklich
+  gesetztes `@Explain(Thema)` erfordert ebenfalls einen belegten Link und
+  ersetzt den adaptiven Hinweis nicht.
+- **Kataloglücke** – Nur wenn kein fachlich passender Link existiert,
+  entfällt ausschließlich der automatische Hinweis. Je betroffener Kette
+  bleiben fachlich korrekte BE und Tags, ein konkreter nativer `[[?]]`-Hinweis
+  zum nächsten Denkschritt und eine vollständige Musterlösung verpflichtend.
+  Eine nachgewiesene gleichwertige Template-Lösung zählt. Nach `@ADetails`
+  steht mit einer Leerzeile ein unsichtbarer Vermerk, etwa
+  `<!-- explain-gap: Satzglieder -->`. Verwende darin genau einen tatsächlichen
+  Bewertungstag des Teils. Im Witness stehen Aufgabe und Zeile, Katalogrevision,
+  geprüfte Begriffe, Grund der Lücke sowie Hinweis- und Lösungsbeleg. Bei
+  mehreren unabhängigen Quizzen nutze eindeutig getrennte Aufgaben oder
+  Teilaufgaben. Standardkopf, Importbasis und Bewertung bleiben erhalten.
+- **Ungeprüft** – Ein nicht zugänglicher oder veralteter Katalog belegt
+  keine Lücke. Eine fehlende Prüfung sperrt die Freigabe. Bei der nächsten
+  Änderung erneut abgleichen. Ein neuer Treffer hebt die Ausnahme auf.
 
-Erfinde kein Explain-Thema. Gibt es keinen passenden Eintrag, melde diese Lücke
-statt einen falschen Link zu versprechen. Ein manuelles `@Explain(Thema)` ist
-nur zulässig, wenn das Thema in der aktuellen `Explain.md` nachgewiesen wurde.
+`Tutorial` ist ausschließlich bei tatsächlich bewerteter Kursbedienung
+fachlich passend. Weder ein Bedienhinweis noch eine angehängte Lernhandlung
+rechtfertigt den Tag. Kein beliebiges Nebenthema, kein erfundener Link, keine
+wertlose Hilfe und keine Änderung der Zielhandlung zur Validatorerfüllung.
+Ein passender Fach-Tag darf nicht zur Erzwingung der Ausnahme entfernt werden.
+Die Semantik bleibt eine eigenständige Prüfung für alle Fächer.
 
 ## Algebrite, Klammern und Einheiten
 
@@ -377,9 +423,11 @@ Speichere den Entwurf in einer Datei und führe aus:
 ```text
 python scripts/validate_lia.py PFAD --profile weekly --strict
 python scripts/validate_lia.py PFAD --profile course --strict
+python scripts/validate_lia.py PFAD --profile course --collection --strict
 python scripts/validate_lia.py PFAD --profile task --strict
 ```
 
+Bei einem neuen Sammlungskopf verwende die Variante mit `--collection`.
 Bei einer Bearbeitung mit unverändertem `course`- oder
 `weekly`-Kursrahmen ergänze:
 
@@ -393,7 +441,18 @@ Footer. Beim Profil `course` schützt er den Hauptkopf und die
 Überschriftenstruktur; unverlangte Änderungen am übrigen Inhalt müssen
 zusätzlich im tatsächlichen Diff geprüft werden.
 
-Korrigiere alle Fehler und kläre jede Warnung. Übergib danach knapp den
+Bei einem ausdrücklich rein sprachlichen Eingriff in eine einzelne
+unbewertete native Bestandsauswahl nutze zusätzlich zu `--reference-shell`
+die Option `--language-only`. Sie schützt die technische Interaktion und
+macht den übernommenen fehlenden Lösungsblock als `shell.inherited` sichtbar.
+Neue Aufgaben und Änderungen an Hinweis, Lösung oder Feedback fallen nicht
+darunter. Prüfe auch dann Zahlen, Inhalt und tatsächliches Diff.
+
+Korrigiere alle Fehler und kläre jede Warnung. `review` kennzeichnet einen
+manuell zu prüfenden Befund ohne automatischen Fehlschlag. Dazu gehören die
+fachliche Begründung einer Ausnahme, ein Werkzeugprofil, die Lesbarkeit im
+Vollbild, die Reset-Eignung und die Abweichung vom bevorzugten Label.
+Ein erfolgreicher Prozess bestätigt weder Didaktik noch Laufzeitverhalten. Übergib danach knapp den
 Prüf-Witness: Profil, verwendete Vorlage beziehungsweise Referenzdatei,
 geprüfte Template-Revisionen, Importabhängigkeiten, `@Explain`-Abdeckung,
 Einheitenprüfung und Validator-Ergebnis.

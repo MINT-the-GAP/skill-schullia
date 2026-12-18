@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-11-07",
+  "reviewed_at": "2026-12-18",
   "scope": "SchulLia authoring syntax and the 24 templates in template-catalog.json",
   "verification_levels": ["static", "browser_required", "documentation_only"],
   "general_rules": [
@@ -14,7 +14,9 @@
     {"id": "heading.marker", "scope": "heading", "anchor": "hash marker", "blank_before": 1, "blank_after": 1, "attachment": "one hierarchy marker per physical line", "structure": "space after hashes; no chained headings", "imports": [], "source": "authoring-contract.md#überschriften-öffnen-seiten-teilaufgaben-nicht", "verification": "static", "validator_code": "heading.marker-spacing|heading.chained", "valid": "## Aufgabe 1", "invalid": "# Aufgabe 1 ## Teil a)"}
   ],
   "template_rules": [
-    {"id": "template.canvas.position", "anchor": "@canvas", "blank_before": "0 or the single block separator", "blank_after": 1, "attachment": "next content block after an answer field", "structure": "parameterless", "imports": ["Algebrite", "lia-canvas-ocr"], "source": "template-math.md#lia-canvas-ocr", "verification": "static", "validator_code": "template.position.canvas"},
+    {"id": "template.dynflex.import", "anchor": "dynFlex or flex-child class", "blank_before": 1, "blank_after": 1, "attachment": "direct import in a complete document", "structure": "keep each quiz chain in its own child", "imports": ["lia-DynFlex"], "source": "authoring-style.md#kleine-teilaufgaben-und-responsive-anordnung", "verification": "static", "validator_code": "import.missing"},
+    {"id": "template.coordinate.import", "anchor": "interactive board and authored calls", "blank_before": null, "blank_after": null, "attachment": "direct dependencies in board order", "structure": "evaluate visible instructions including Vollbildnotiz and FullscreenNote", "imports": ["JSXGraph", "lia-coordinate"], "source": "template-math.md#coordinate-nach-lernhandlung", "verification": "static", "validator_code": "import.missing|import.dependency|import.order"},
+    {"id": "template.canvas.position", "anchor": "@canvas", "blank_before": "0 or the single block separator", "blank_after": 1, "attachment": "prefer inline after the answer field, accept immediately following block in existing sources", "structure": "parameterless", "imports": ["Algebrite", "lia-canvas-ocr"], "source": "template-math.md#lia-canvas-ocr", "verification": "static", "validator_code": "template.position.canvas"},
     {"id": "template.kachel.check", "anchor": "@KachelgruppenCheck", "blank_before": 0, "blank_after": 1, "attachment": "exactly next source line after its table", "structure": "one check per group key", "imports": ["lia-kachel"], "source": "template-language.md#lia-kachel", "verification": "static", "validator_code": "template.position.kachel-check"},
     {"id": "template.resetter.position", "anchor": "@resetter", "blank_before": 1, "blank_after": 1, "attachment": "immediately associated supported quiz block", "structure": "one resetter; reconstruction precedes it when used", "imports": ["lia-resetter"], "source": "template-course.md#lia-resetter-erneutes-üben-vollständig-vorbereiten", "verification": "static", "validator_code": "template.position.resetter"},
     {"id": "template.algebrite.position", "anchor": "@Algebrite.check*", "blank_before": 0, "blank_after": 0, "attachment": "directly below answer field and before hints", "structure": "complex targets use backticks", "imports": ["Algebrite"], "source": "template-math.md#algebrite", "verification": "static", "validator_code": "template.position.algebrite"},
@@ -36,8 +38,8 @@
     {"repo": "lia-annotation", "source_id": "ghrepo:mint-the-gap/lia-annotation", "reference": "template-course.md", "rules": [], "browser_rules": ["import-driven toolbar, OCR and experimental DGS placement"]},
     {"repo": "lia-board-mode", "source_id": "ghrepo:mint-the-gap/lia-board-mode", "reference": "template-course.md", "rules": ["template.board.horizontal"], "browser_rules": ["layout, font controls and presenter remotes"]},
     {"repo": "lia-canvas-ocr", "source_id": "ghrepo:mint-the-gap/lia-canvas-ocr", "reference": "template-math.md", "rules": ["template.canvas.position"], "browser_rules": ["drawing, OCR and generated feedback"]},
-    {"repo": "lia-coordinate", "source_id": "ghrepo:mint-the-gap/lia-coordinate", "reference": "template-math.md", "rules": [], "browser_rules": ["board object order, static SVG and interactive quizzes"]},
-    {"repo": "lia-DynFlex", "source_id": "ghrepo:mint-the-gap/lia-dynflex", "reference": "template-course.md", "rules": [], "browser_rules": ["container resizing and stored widths"]},
+    {"repo": "lia-coordinate", "source_id": "ghrepo:mint-the-gap/lia-coordinate", "reference": "template-math.md", "rules": ["template.coordinate.import"], "browser_rules": ["board object order, static SVG and interactive quizzes"]},
+    {"repo": "lia-DynFlex", "source_id": "ghrepo:mint-the-gap/lia-dynflex", "reference": "template-course.md", "rules": ["template.dynflex.import"], "browser_rules": ["container resizing and stored widths"]},
     {"repo": "lia-electro", "source_id": "ghrepo:mint-the-gap/lia-electro", "reference": "template-electro.md", "rules": ["template.electro.order"], "browser_rules": ["editor, persistence, DC analysis, export and completion quiz"]},
     {"repo": "lia-freeze-v2", "source_id": "ghrepo:mint-the-gap/lia-freeze-v2", "reference": "template-course.md", "rules": [], "browser_rules": ["submission snapshot and freeze state"]},
     {"repo": "lia-globalquiz", "source_id": "ghrepo:mint-the-gap/lia-globalquiz", "reference": "template-course.md", "rules": [], "browser_rules": ["global/local DOM precedence"]},

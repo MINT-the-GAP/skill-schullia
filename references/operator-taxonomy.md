@@ -21,6 +21,9 @@ sprachlichen Normalisierung, beispielsweise:
 - „Wähle … aus“ → `auswaehlen`
 - „Ordne … zu“ → `zuordnen`
 - „Stelle … dar“ → `darstellen`
+- [„Lies … ab“](https://github.com/MINT-the-GAP/Wochenaufgabe/blob/74da9e0da89d69ee00e9dddc97e395be2d8b9cff/5/Mathematik/Lia5_03.md#L145) → `ablesen`
+- [„Ziehe“](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/02_Geometrie/02_Koordinatensystem/Aufgabe_0017.md#L57-L93) → `ziehen`
+- [„Erzeuge“](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/02_Geometrie/04_Rechtecke/Aufgabe_0039.md#L56-L63) → `erzeugen`
 
 Erweitere Alias- und Musterlisten nur mit überprüfbaren Belegen. Erhalte die
 Oberflächenform im Vorkommnisdatensatz.

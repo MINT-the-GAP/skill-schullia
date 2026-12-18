@@ -190,6 +190,26 @@ Weitere Beispiele:
 - „Kartiere alle technisch möglichen Erde-/Pflanzenpositionen dieses Kurses und
   entwirf drei strukturell verschiedene Gamification-Varianten.“
 
+### SchulLia-Vorbilder und Sammlungskopf
+
+Für eine neue eigenständige Aufgabe gilt `course` mit
+[Sammlungskopf](assets/schullia-collection-template.md). Die
+[Beispiele](references/authoring-examples.md) zeigen den Unterschied zwischen
+Punkten zum Ablesen und zum Ziehen sowie zwischen einem gemeinsamen Board
+und einzelnen Zeichenflächen. Die öffentliche Suche liefert die Grenzen
+des Originalabschnitts. Prüfe danach dessen gesamten fachlichen Kontext.
+
+```text
+python scripts/search_knowledge.py search --examples single --macro ErzeugePunkt --limit 4
+python scripts/search_knowledge.py search --examples weekly --path 6/Deutsch --limit 4
+python scripts/validate_lia.py Aufgabe.md --profile course --collection --strict
+```
+
+`--collection` prüft nur den neuen Sammlungskopf zusätzlich zum Kursprofil.
+Für ausdrücklich schlanke oder native Aufgaben, Wochenkurse, Fragmente und
+geschützte Bestandsrahmen gelten die
+[profilabhängigen Aufrufe](references/authoring-contract.md#ausgabegate).
+
 ## Quellen
 
 Bei jedem Abgleich werden alle öffentlichen Repositories der Organisation
@@ -286,6 +306,7 @@ Die Anbieterdateien duplizieren den Skill nicht. `SKILL.md`, `references/`,
 python scripts/test_parser.py
 python scripts/test_sync.py
 python scripts/test_validate_lia.py
+python scripts/test_authoring.py
 python scripts/test_template_inventory.py
 python scripts/template_inventory.py --check
 python skills/schullia-gamification/scripts/test_map_course.py

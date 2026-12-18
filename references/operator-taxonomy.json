@@ -3,6 +3,24 @@
   "policy": "Normalize linguistic forms only. Do not assign an Anforderungsbereich without an explicit cited source.",
   "operators": [
     {
+      "id": "ablesen",
+      "lemma": "ablesen",
+      "aliases": ["Ablesen"],
+      "prompt_patterns": ["\\b(?:lies|lesen\\s+sie)\\b[^.!?\\n]{0,220}\\bab\\b"]
+    },
+    {
+      "id": "ziehen",
+      "lemma": "ziehen",
+      "aliases": ["Ziehen"],
+      "prompt_patterns": ["\\b(?:ziehe|ziehen\\s+sie)\\b"]
+    },
+    {
+      "id": "erzeugen",
+      "lemma": "erzeugen",
+      "aliases": ["Erzeugen"],
+      "prompt_patterns": ["\\b(?:erzeuge|erzeugen\\s+sie)\\b"]
+    },
+    {
       "id": "angeben",
       "lemma": "angeben",
       "aliases": ["Angeben"],

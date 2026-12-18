@@ -58,6 +58,7 @@ python scripts/local_orientation_config.py --json
 python scripts/test_parser.py
 python scripts/test_sync.py
 python scripts/test_validate_lia.py
+python scripts/test_authoring.py
 python scripts/test_template_inventory.py
 python scripts/template_inventory.py --check
 python skills/schullia-gamification/scripts/test_map_course.py

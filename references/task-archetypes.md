@@ -3,8 +3,7 @@
 Diese Referenz ist die Entscheidungsschicht zwischen Lernhandlung und
 technischer Umsetzung. Lies vor ihr den
 [Ausgabevertrag](authoring-contract.md) und den
-[SchulLia-Hausstil](authoring-style.md). Wähle bei einem vollständigen
-`weekly`- oder Mehr-Aufgaben-`course`-Kurs zuvor ein passendes
+[SchulLia-Hausstil](authoring-style.md). Wähle bei jedem vollständigen Kurs, auch für eine Einzelaufgabe, ein passendes
 [Kurskompositionsprofil](course-composition-profiles.md); ein ausdrückliches
 `task`-Fragment benötigt keines. Verwende anschließend die
 [LiaScript-Grundsyntax](liascript-basics.md), die
@@ -15,7 +14,7 @@ Abhängigkeiten.
 Ein Archetyp ist keine Kopiervorlage und keine Pflicht, ein Template
 einzusetzen. Entscheidend sind Lernhandlung und erwartete Antwortform. Reicht
 ein natives LiaScript-Quiz aus, ist „kein zusätzliches Funktionstemplate“ eine
-vollwertige und häufig bevorzugte Entscheidung. Ausdrückliche Vorgaben wie
+vollwertige Entscheidung. Der Sammlungskopf bleibt davon unabhängig. Ausdrückliche Vorgaben wie
 „nur native Quizze“, „ohne LLM“, „kurz“ oder ein vorhandener Kursrahmen haben
 Vorrang. Gamification bleibt ein getrennter, nachgelagerter Arbeitsschritt.
 
@@ -90,12 +89,12 @@ Für den Aufgabenrhythmus gelten vier Kennzeichnungen:
 | `AR-CAS-CALC` | exakt rechnen oder symbolisch umformen | Zahl, Term oder Gleichung | native Eingabe mit Algebrite | native feste Antwort; Canvas/OCR als Eingabehilfe | Zeichenfolge statt mathematischer Gleichwertigkeit prüfen |
 | `AR-UNIT` | Größen berechnen oder umrechnen | Zahlenwert und Einheit gemeinsam | native Eingabe mit einheitenbewusstem Algebrite-Validator | native feste Eingabe nur bei völlig fester Schreibweise | Einheit nur anzeigen, aber nicht prüfen |
 | `AR-ESTIMATE-TOLERANCE` | schätzen, runden, nähern | Wert im Intervall oder mit Toleranz | `check_margin` oder `check2` | exakter CAS-Check nach vorgegebener Rundung | unbegründete Toleranz |
-| `AR-MULTIPART-FLEX` | mehrere kurze verwandte Teilhandlungen | mehrere unabhängige Quizblöcke | Teilkennzeichnungen; DynFlex nur bei responsivem Nutzen | lineare Folge | Flexlayout als fachliche Struktur missverstehen |
+| `AR-MULTIPART-FLEX` | mehrere kurze verwandte Teilhandlungen | mehrere unabhängige Quizblöcke | Teilkennzeichnungen; DynFlex bevorzugt bei kurzen parallelen Teilen | lineare Folge | Flexlayout als fachliche Struktur missverstehen |
 | `AR-OPEN-REASON` | erklären, begründen, vergleichen, beurteilen | freie Antwort in Sätzen | vollständig konfiguriertes LLMQuiz | unbewerteter Freitext, Rubrik oder feste Teilfragen | LLM für deterministische Antwort erzwingen |
 | `AR-ORTHOGRAPHY` | schreiben, korrigieren, Diktat | überarbeiteter Text oder Hörschreibung | lia-orthography | native Lücken bei einzelnen eindeutigen Wörtern | ungeeignete Groß-/Kleinschreibungsbewertung |
 | `AR-TEXT-MARK` | Textbelege oder Kategorien markieren | farbige Textauswahl | lia-marker | Auswahlmatrix bei sehr kurzen, getrennten Elementen | Farblegende oder Erklärung fehlt |
 | `AR-ASSIGN-ORDER` | zuordnen, gruppieren, sortieren | Drag-and-drop | native Drops; lia-kachel bei begründetem Kachelnutzen | Matrix oder Auswahl | Zuordnung und Reihenfolge verwechseln |
-| `AR-COORDINATE` | Punkte setzen, zeichnen, konstruieren | interaktives Board oder statische Darstellung | lia-coordinate mit JSXGraph | freies JSXGraph; statischer Coordinate-Import | Board-IDs, Toleranzen oder Werkzeuge nicht abstimmen |
+| `AR-COORDINATE` | Punkte setzen, zeichnen, konstruieren | interaktives Board oder statische Darstellung | lia-coordinate mit JSXGraph | statischer Coordinate-Import, freies JSXGraph nur bei belegter Lücke | Board-IDs, Toleranzen oder Werkzeuge nicht abstimmen |
 | `AR-VISUAL-MATH` | Brüche legen, Flächen oder Steine manipulieren | visuelle Manipulation | lia-Mathe oder lia-pentominos | statische Grafik plus natives Quiz | Dekoration statt Lernhandlung |
 
 ## `AR-NATIVE-CHECK` — Native Auswahl, Kurzantwort und Diagnose
@@ -341,8 +340,8 @@ Rundungsauftrag oder fachlich vertretbarer Schätzspanne ab.
 **Lernhandlung:** mehrere kurze, verwandte Teilhandlungen üben oder
 vergleichen.
 
-**Antwortform:** mehrere getrennte Quizblöcke, häufig mit `**a)**`, `**b)**`
-und `**c)**`.
+**Antwortform:** mehrere getrennte Quizblöcke, häufig mit `**$a)\;\;$**`, `**$b)\;\;$**`
+und `**$c)\;\;$**`.
 
 **Zweck:** kompakte Aufgabenfamilie ohne unnötige LiaScript-Unterseiten.
 
@@ -644,6 +643,19 @@ Messen oder geometrische Zusammenhänge erkunden.
 Darstellung plus separates Quiz.
 
 **Zweck:** geometrisches Handeln und prüfbare Boardzustände verbinden.
+
+### Welche Interaktion wird geprüft?
+
+| Handlung | Material und Quiz |
+|---|---|
+| Punkt ablesen | `@Punkt` mit `fix` und passende native oder CAS-Eingabe |
+| Punkt zum Ziel ziehen | gemeinsames Board, je Ziel `@ErzeugePunkt` mit Quizkommentar |
+| Graph zeichnen | eigene Board-ID pro Zeichnung, `@DGS`, `@Vollbildnotiz` und `@Rekonstruktion`, bei Quizattributen `@RekonstruktionMitOptionen` |
+| Eigenschaften desselben Polygons | `@GeometrieQuiz` mit allen erforderlichen Bedingungen |
+
+Lies die [geprüften Aufgabenblöcke](authoring-examples.md) und die
+[aktuelle Mathematikreferenz](template-math.md). Ein fertiger Plot zeigt
+eine Funktion, die Rekonstruktion prüft eine Zeichnung.
 
 ### Auswahl
 

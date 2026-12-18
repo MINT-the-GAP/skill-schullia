@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-11-07",
+  "reviewed_at": "2026-12-18",
   "scope": "All synchronized MINT-the-GAP/lia-* repositories and configured template-reference sources; not the entire LiaTemplates organization.",
-  "review_basis": "Current synchronized, commit-pinned README plus statically inspected implementation where documented in the linked reference; changed revisions were compared and their public behavior was reconciled on 2026-09-26.",
+  "review_basis": "Static review of public README sections and imports against pinned snapshots. Current sections in the linked references supersede older examples. Browser behavior requires separate verification.",
   "templates": [
     {
       "source_id": "ghfile:liatemplates/abcjs:README.md",
       "repo": "ABCjs",
-      "reviewed_revision": "385c4c55d2a2858aea6c78d199ecebeb99457719",
-      "readme_sha256": "7c812c43fae695294b99af6c2d4d3aadb1c9a1570247d6547eef3bdcae39cece",
+      "reviewed_revision": "72495098ab9588d5d8a2943d6c54306772d801b2",
+      "readme_sha256": "0c1fc364ae5760be93fa06a32e0d650c30cfbb71572baa4f5bbfe2a126321716",
       "reference": "template-course.md"
     },
     {
       "source_id": "ghfile:liatemplates/algebrite:README.md",
       "repo": "Algebrite",
-      "reviewed_revision": "b5a675525d0be71e3cc37476a7fba065e9590f62",
-      "readme_sha256": "1c5f9dd3da43ee940351f6755958690fe05c23112bca5b61f3b44a7baf2667bf",
+      "reviewed_revision": "d814803217e41099cd9e09d1dfa792aae6809f0d",
+      "readme_sha256": "28a839ca238c3f8cd8e7e7046f330e88074a1e6a12be7a6e8096d4f0e70b9b4a",
       "reference": "template-math.md"
     },
     {
@@ -28,8 +28,8 @@
     {
       "source_id": "ghfile:liatemplates/jsxgraph:README.md",
       "repo": "JSXGraph",
-      "reviewed_revision": "d0dfa3c096d25012fccbfe99d3fcacb09aa1714e",
-      "readme_sha256": "ca03455956ae6f03942d09537b961c444d6bd801ef57201690e3bcfabf1aa1d9",
+      "reviewed_revision": "3877b371fd863b12115e53da529f7128f5b060bf",
+      "readme_sha256": "6770c771dd74c4efdd45113af515d29e9b7c34ff83dfaa58e6f2a05e4da7fcf8",
       "reference": "template-math.md"
     },
     {
@@ -42,36 +42,36 @@
     {
       "source_id": "ghrepo:mint-the-gap/lia-annotation",
       "repo": "lia-annotation",
-      "reviewed_revision": "0cad0d59c6a2192e753b296dd7ce667ad777c070",
-      "readme_sha256": "31aadcc144e339cceebfa951c6048e8365a417d985663aab26ed02f399771ffa",
+      "reviewed_revision": "954849a46760919fe8c77836b7ef3dadb9aca32d",
+      "readme_sha256": "c111ccf408f7c2d6107c7c1a8c6f5403b9929942a9794535024f7d9c783f3d18",
       "reference": "template-course.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-board-mode",
       "repo": "lia-board-mode",
-      "reviewed_revision": "012f1565c41a0411f63f35b9ddf8db1ecab44847",
-      "readme_sha256": "87f91320a83320f8ddc167a4b558ba078419ba192de725915b8f97d93bf772b4",
+      "reviewed_revision": "ed0a14283b146a62cbba9eb64eba4293f0ef1b4c",
+      "readme_sha256": "fb08935460a1c03fa1962dff8f9a5cbf222c7f9c9573371983bc9214930626a5",
       "reference": "template-course.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-canvas-ocr",
       "repo": "lia-canvas-ocr",
-      "reviewed_revision": "5816d225b3ecd889c038382f7b1c634e597986fd",
-      "readme_sha256": "690537bdca8f99f27b535bad3cb8833c8917e0b747a728a2eb5e30f4e7657b0b",
+      "reviewed_revision": "8f71d133249273f186883fbc3c24c9082eab831e",
+      "readme_sha256": "d183850cf274629fd797d7d255838c851d0f466c8b090beb228d2a60d13dab94",
       "reference": "template-math.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-coordinate",
       "repo": "lia-coordinate",
-      "reviewed_revision": "c30f8f55d0f50d175ebfb03b6b9d04b4afc60514",
-      "readme_sha256": "d9c62c6d5695a74f8bf276c52fd8b5e59707ea7cb705ecf078965ee0c1c867e0",
+      "reviewed_revision": "5fb41bf2af90086098cd3ce3d8c04807269026b7",
+      "readme_sha256": "9c39f3ccc789868cdde380389e612861f36026f3c44a1468937abdda7752b4bc",
       "reference": "template-math.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-dynflex",
       "repo": "lia-DynFlex",
-      "reviewed_revision": "7e0b6f82810551b9499e68752b9cbf2edfc72b5b",
-      "readme_sha256": "78120c08d95b9ce9cae331d7b52bf04d3dd610743106f7509af4f9e3bdba9ba4",
+      "reviewed_revision": "c04f1334191b624819080452cd11d84a4d256c75",
+      "readme_sha256": "8e482b28c5ab58c4f1b61d5065069348c6a25e64bd9a7002f90c5fd533a8c8e3",
       "reference": "template-course.md"
     },
     {
@@ -84,15 +84,15 @@
     {
       "source_id": "ghrepo:mint-the-gap/lia-freeze-v2",
       "repo": "lia-freeze-v2",
-      "reviewed_revision": "2a54e085d3cb14ea4b5f62b6685a5e4ea2a01236",
-      "readme_sha256": "a33b0c12c31e8b95bedb42649786bdb8d8adb37dd38d9b6ecc80c4ced91fae04",
+      "reviewed_revision": "9275d850d7287185625d5995f350097791e4397d",
+      "readme_sha256": "dbe683be232af6db16ace6914c90b99c772f1b4c0dfa90dd46e349e633cc2016",
       "reference": "template-course.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-globalquiz",
       "repo": "lia-globalquiz",
-      "reviewed_revision": "ea2e0b5608e8d0c08ddde859900474174e3e02e5",
-      "readme_sha256": "d89d5aa03eaaaf5b3ee806bb8b955473e51fbbaf139726fa64266bdf5ff9391b",
+      "reviewed_revision": "962c36d3f1d720202eb97a51e344c524612a5613",
+      "readme_sha256": "905bb1cc6a62fcd5044b2bba512d9b68a3130be136bef3f08f59cfc38303a011",
       "reference": "template-course.md"
     },
     {
@@ -105,22 +105,22 @@
     {
       "source_id": "ghrepo:mint-the-gap/lia-llm",
       "repo": "lia-llm",
-      "reviewed_revision": "4d6e6c99ae6d7540ad6c2144be8f7a5613666492",
-      "readme_sha256": "e641c53ae8aaa6893a07f440ec2a30bd7c654f6eb203abc78c0b4f5e083a43ac",
+      "reviewed_revision": "78ab5c8e1ba45dae54bf9cd4737a27316b6beffe",
+      "readme_sha256": "6f0069182f5c86cd6ba875f6f92a82f48c567bd3e1a7cc13845608bd8f95a65c",
       "reference": "template-language.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-loot",
       "repo": "lia-loot",
-      "reviewed_revision": "5e5255cfa94c494fee1fd67b1b66f77baaad918c",
-      "readme_sha256": "b1589f8fd07a76e2b1e3fb4828b3cb0374fb93af33a6396eb389529944202e6a",
+      "reviewed_revision": "3af254347127f6e63642bf756e0477afd8955952",
+      "readme_sha256": "43d4520dbea447836f56198365498776eea20d335b6837b185e07351705cf5a7",
       "reference": "lia-loot.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-marker",
       "repo": "lia-marker",
-      "reviewed_revision": "9d6cd2efe1dd919515c2253ac631abcb394a55f1",
-      "readme_sha256": "1c0601fd054876d595523057c238b8352a312444c2ef6f85259e0dc67128a2f5",
+      "reviewed_revision": "502a0fbe2b40b38fcb142c1ea623004f864c4d87",
+      "readme_sha256": "26c6bc1faad3919699699d9fc360a022c0d81c004dda197a9f9169ba0aff31e0",
       "reference": "template-language.md"
     },
     {
@@ -133,8 +133,8 @@
     {
       "source_id": "ghrepo:mint-the-gap/lia-mathpath",
       "repo": "lia-mathpath",
-      "reviewed_revision": "8174690d85cb35e982d785caea78d4176da24141",
-      "readme_sha256": "9d8c445c19d7d97e7a683018283c8013c5abfd8c370354d340ffc16f477a22eb",
+      "reviewed_revision": "45845f9c1f45d65c5e3a595a0cfbe9a96dca18f8",
+      "readme_sha256": "13a0df0657b4a9e5de029c0a1c706b4fb671f01b45d2d79894f63be5f1191f4d",
       "reference": "template-math.md"
     },
     {
@@ -147,15 +147,15 @@
     {
       "source_id": "ghrepo:mint-the-gap/lia-orthography",
       "repo": "lia-orthography",
-      "reviewed_revision": "edfca9a9b3fa075a2e977fb3589209508be14bbd",
-      "readme_sha256": "8fe2c50c73dc2529050902f0ddbbbc5ef61ebcf4ece3b21371e18e9ede654f55",
+      "reviewed_revision": "8f443d122fd826e0487eddd390b227738c48aad4",
+      "readme_sha256": "9c5589ae2c7f7e22b54082db093050089198b0102b63cd62894905f988c85ca7",
       "reference": "template-language.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-pentominos",
       "repo": "lia-pentominos",
-      "reviewed_revision": "33d7df37fdf3e2b0ee3d7a4543f3584ef0be025c",
-      "readme_sha256": "a50434aa86afd847de56656e3d40048e78142df8bfa2d88a821bf7833a7f33df",
+      "reviewed_revision": "42038044c5c79e92bd6ff666a839a21fc6468031",
+      "readme_sha256": "f9a4643792c86f8ef188a4821d77bab02fcaf5b831c0ea6c665b7729e715424f",
       "reference": "template-math.md"
     },
     {

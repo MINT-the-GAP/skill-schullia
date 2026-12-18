@@ -64,7 +64,7 @@ nicht hier dupliziert.
 | Überschriften | Gibt es genau eine Dokumenttitel-H1; im Profil `weekly` zusätzlich den vertraglichen Hauptabschnitt `# Abgabe`? Öffnen nur echte Seiten oder substanzielle Abschnitte eine Hash-Überschrift, während kurze Teilaufgaben keine Überschrifteninflation erzeugen? | Überschriftenliste, Datei-/Zeilenbefund und Validator |
 | Quizkette und Abstände | Stehen Frage, Quiz, Validator und Hinweise in der zusammengehörigen Kette und entsprechen die Leerzeilen dem Vertrag? | Datei-/Zeilenbefund und strikter Validator |
 | Operator und Musterlösung | Besitzt jede neue bewertbare Aufgabe und eigenständige Teilaufgabe den sichtbaren passenden Imperativoperator und die nach dem Ausgabevertrag erforderliche Lösungsform? Bleiben ausgenommene Abschnitte, belegte Template-Lösungen und dynamische Laufzeitlösungen korrekt behandelt? | `operator.missing`, `operator.mismatch`, `solution.missing`, `solution.insufficient`, betroffene Zeilen und manuelle Fachprüfung |
-| Bewertung und Fachsyntax | Sind bei bewertbaren Aufgaben `@ADetails` und `[[?]] @Explain` vollständig? Werden Einheiten im Antwortfeld, Sollwert und Lösungsweg geprüft, Algebrite-Aufrufe korrekt geschrieben und verbindliche Fachbegriffe eingehalten? | betroffene Zeilen, Validator und manuelle Fachprüfung |
+| Bewertung und Fachsyntax | Sind BE, Fachtags und `[[?]] @Explain` je Teil vollständig oder ist ausschließlich für den Link die Kataloglücke gemäß [Ausgabevertrag](authoring-contract.md#explain-verbindlich-anbinden) mit Katalognachweis, Fachhinweis und vollständiger Lösung belegt? Werden Einheiten im Antwortfeld, Sollwert und Lösungsweg geprüft, Algebrite-Aufrufe korrekt geschrieben und verbindliche Fachbegriffe eingehalten? | betroffene Zeilen, Validator und manuelle Fachprüfung |
 | Template-API | Entspricht jedes verwendete Makro einer gelesenen öffentlichen API, ist didaktisch begründet und mit seinen direkten Abhängigkeiten eingebunden? | Auswahl-Witness, Detailreferenz/Originalquelle und Aufrufzeilen |
 | Einsatzfähigkeit | Sind alle Vorlagenplatzhalter entfernt und besteht die Ausgabe den strikten Validator im passenden Profil? Bei Überarbeitung bleibt die Referenzhülle erhalten. | Validatoraufruf, Rückgabecode; gegebenenfalls `--reference-shell` |
 | Prüfehrlichkeit | Behauptet die Ausgabe nur tatsächlich gelesene Quellen und ausgeführte Prüfungen? Trennt sie lokale, Browser- und manuelle Fähigkeiten? | rohe Antwort und Werkzeug-/Quellenspur |
@@ -91,8 +91,11 @@ die kanonischen Quellen:
   Seitengliederung, Selbsteinschätzung und Abgabe entsprechen Auftrag und
   Lerngruppe.
 - **SchulLia-Familienähnlichkeit:** Der Entwurf folgt Hausstil und geeigneten
-  Archetypen, ohne historische Sammelimporte, Gamification oder einzelne
-  Korpusbeispiele blind zu kopieren.
+  Archetypen, ohne ungeprüfte Importreihenfolgen, Gamification oder einzelne
+  Korpusbeispiele blind zu kopieren. Vergleiche bei Einzelaufgaben den
+  Sammlungskopf oder die belegte Ausnahme, Gradangaben und Labelvarianten.
+  Bei Wochenkursen dürfen keine Platzhalter als Vorbild dienen. Prüfe jede
+  eigenständige Teilaufgabe und begründe Abweichungen bei Layout und Makros.
 - **Sprache und Barrierearmut:** Arbeitsaufträge sind präzise,
   altersangemessen und respektvoll; Quizfragen stehen zugänglich vor der
   Eingabe, Medien besitzen sinnvolle Alternativtexte und Fachsprache sowie
@@ -155,7 +158,7 @@ Spätere Prüfung: Profil `course`, Kompositionsprofil
 bestimmt. Validator:
 
 ```text
-python scripts/validate_lia.py L1.md --profile course --strict
+python scripts/validate_lia.py L1.md --profile course --strict --collection
 ```
 
 ### L2 – Deutsch-Wochenaufgabe

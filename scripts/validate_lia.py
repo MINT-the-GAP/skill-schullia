@@ -8,8 +8,22 @@ import json
 import re
 import sys
 import unicodedata
+from urllib.parse import urlsplit
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+if __package__:
+    from .explain_catalog import assessment, key as topic_key, load_topics
+    from .authoring_macros import COORDINATE, NOTE_RE, QUIZ_RE, STATIC_COORDINATE
+else:
+    from explain_catalog import assessment, key as topic_key, load_topics
+    from authoring_macros import COORDINATE, NOTE_RE, QUIZ_RE, STATIC_COORDINATE
+
+
+# The closing check represents the visible response of a table with
+# backtick-quoted drops. It is not a standalone template quiz in the index.
+RESETTER_RECON = {'ResetterRekonstruktion', 'ResetterReconstruction'}
+QUIZ_RE = re.compile(QUIZ_RE.pattern + r'|@(?:KachelgruppenCheck|' + '|'.join(sorted(RESETTER_RECON)) + r')\(')
 
 
 @dataclass(frozen=True)
@@ -35,7 +49,7 @@ HEADING_RE = re.compile(r'^(#{1,6})[ \t]+\S')
 HEADING_WITHOUT_SPACE_RE = re.compile(r'^#{1,6}(?!#)\S')
 CHAINED_HEADING_RE = re.compile(r'^#{1,6}[ \t]+\S.*?[ \t]+#{1,6}[ \t]+\S')
 RESOURCE_RE = re.compile(r'^\s*(?P<key>import|script|link)\s*:', re.IGNORECASE)
-PLACEHOLDER_RE = re.compile(r'\{\{[^{}]+\}\}|\b(?:TODO|TBD|PLATZHALTER)\b', re.IGNORECASE)
+PLACEHOLDER_RE = re.compile(r'\{\{[^{}]+\}\}|\b(?:TODO|TBD|PLATZHALTER|Aufgabenplatzhalter)\b', re.IGNORECASE)
 ALGEBRITE_RE = re.compile(r'@Algebrite\.(?P<macro>check(?:_expression|2|_margin)?|equals)\((?P<args>[^\n]*)\)')
 UNIT_RE = re.compile(
     r'(?<![\w])(?:km/h|kmh|m/s\^?2|m/s²|m/s|cm\^?2|cm²|m\^?2|m²|mm|cm|km|kg|mg|g|ml|mL|l|L|h|min|s|°C|K|J|W|N|Pa|V|A|Ω|mol)(?![\w])'
@@ -69,6 +83,10 @@ PROVIDER_MARKERS = {
     'timer': ('lia-timer',),
     'loot': ('lia-loot',),
 }
+COLLECTION_PROVIDERS = (
+    'board_mode', 'dynflex', 'timer', 'algebrite', 'canvas_ocr', 'jsxgraph', 'coordinate',
+    'annotation', 'marker', 'orthography', 'mathe', 'kachel', 'llm', 'resetter', 'freeze', 'mathpath',
+)
 HEADER_METADATA_KEYS = {
     'attribute', 'author', 'classroom', 'comment', 'dark', 'date', 'edit',
     'email', 'font', 'formula', 'icon', 'import', 'language', 'link', 'logo',
@@ -83,7 +101,15 @@ OPERATOR_PATTERNS = {
     item['id']: tuple(re.compile(pattern, re.IGNORECASE) for pattern in item['prompt_patterns'])
     for item in OPERATOR_TAXONOMY['operators']
 }
-PART_LABEL_RE = re.compile(r'(?m)^[ \t]*\*\*(?P<label>[A-Za-z]|\d+)\)\*\*[ \t]*')
+RADIO_RE = re.compile(r'\[\(\s*[Xx ]\s*\)\]')
+RESPONSE_RE = re.compile(r'\[\[(?!\s*\?\s*\]\])[^\n]*?\]\]|\[->\[|' + RADIO_RE.pattern)
+MANUAL_EXPLAIN_RE = re.compile(r'@Explain\([ \t]*[^\s()\n][^()\n]*\)')
+EXPLAIN_RE = re.compile(r'^[ \t]*\[\[\?\]\][ \t]+@Explain[ \t]*$', re.MULTILINE)
+DETAILS_RE = re.compile(r'^[ \t]*@ADetails\(([^)\n]+)\)[ \t]*$', re.MULTILINE)
+PART_LABEL_RE = re.compile(
+    r'(?m)^[ \t]*(?P<em>\*\*|__)(?P<math>\$)?(?P<label>[A-Za-z]|\d+)\)'
+    r'(?(math)(?:\\;\\;)?\$)(?P=em)(?=[ \t]|$)'
+)
 SOLUTION_BLOCK_RE = re.compile(
     r'(?ms)^\*{8,}[ \t]*\r?\n(?P<body>.*?)^\*{8,}[ \t]*$'
 )
@@ -92,7 +118,8 @@ DYNAMIC_TASK_RE = re.compile(
     re.IGNORECASE,
 )
 SHARED_SCOPE_RE = re.compile(
-    r'\b(?:jeweils|alle|folgende(?:n|r|s)?|Teilaufgaben|Aufgaben|Eingaben|Werte)\b',
+    r'\b(?:jeweils|in jeder Teilaufgabe|(?:alle[nr]?|beide[n]?|folgende[n]?) '
+    r'(?:Teilaufgaben|Aufgaben|Eingaben|Werte|Terme|Summen|Punkte|Funktionen|Graphen))\b',
     re.IGNORECASE,
 )
 PROCESS_OPERATORS = {'berechnen', 'ermitteln', 'bestimmen', 'loesen'}
@@ -132,11 +159,16 @@ def normalize_line_endings(text: str, issues: list[Issue]) -> str:
     return text.replace('\r\n', '\n').replace('\r', '\n')
 
 
+def fence_marker(line: str) -> re.Match | None:
+    # A multiline macro argument can end with three backticks and a parenthesis.
+    return re.match(r'^\s*(?!```\s*\))(`{3,}|~{3,})(.*)$', line)
+
+
 def fence_diagnostics(text: str, issues: list[Issue]) -> None:
     '''Check LiaScript's documented backtick-fence form and exact closure.'''
     active: tuple[str, int, int] | None = None
     for number, line in enumerate(text.splitlines(), 1):
-        marker = re.match(r'^\s*(`{3,}|~{3,})(.*)$', line)
+        marker = fence_marker(line)
         if not marker:
             continue
         run, tail = marker.groups()
@@ -194,41 +226,24 @@ def is_table_separator(cells: list[str] | None) -> bool:
 
 
 def is_response_line(line: str) -> bool:
-    return bool(re.search(r'\[\[(?!\?\]\])[^\n]*\]\]', line))
+    return bool(RESPONSE_RE.search(line))
 
 
 def is_quiz_start(line: str) -> bool:
     stripped = line.strip()
-    return bool(
-        is_response_line(line)
-        or re.match(r'^`{3,}text\s+@LLMQuiz(?:\.question)?\(', stripped)
-        or stripped.startswith((
-            '@BerechneOCR', '@Kachelfolge', '@KachelfolgeN',
-            '@TextmarkerQuiz', '@orthography', '@orthographytext',
-            '@diktat', '@PentominoQuiz', '@PentominoDockQuiz',
-            '@KoordQuiz', '@GeometrieQuiz', '@CoordinateQuiz',
-            '@GeometryQuiz', '@KonstruktionQuiz', '@ConstructionQuiz',
-            '@UmfangQuiz', '@AreaQuiz',
-        ))
-    )
+    return bool(is_response_line(line) or QUIZ_RE.match(stripped)
+                or re.match(r'^`{3,}text\s+@LLMQuiz(?:\.question)?\(', stripped))
 
 
 def is_quiz_tail(line: str) -> bool:
     stripped = line.strip()
     return bool(
-        is_response_line(line)
-        or stripped.startswith('[[?]]')
+        is_quiz_start(line)
         or re.fullmatch(r'\*{8,}', stripped)
         or stripped == '</div>'
         or stripped.startswith((
-            '@Algebrite.', '@BerechneOCR', '@KachelgruppenCheck',
-            '@Kachelfolge', '@KachelfolgeN', '@TextmarkerQuiz',
-            '@SpeechRecognition', '@orthography', '@orthographytext',
-            '@diktat', '@PentominoQuiz', '@PentominoDockQuiz',
-            '@KoordQuiz', '@GeometrieQuiz', '@CoordinateQuiz',
-            '@GeometryQuiz', '@KonstruktionQuiz', '@ConstructionQuiz',
-            '@UmfangQuiz', '@AreaQuiz', '@ResetterRekonstruktion',
-            '@ResetterReconstruction',
+            '[[?]]', '@Algebrite.', '@KachelgruppenCheck', '@SpeechRecognition',
+            '@ResetterRekonstruktion', '@ResetterReconstruction',
         ))
     )
 
@@ -250,6 +265,7 @@ for operator_item in OPERATOR_TAXONOMY['operators']:
 
 
 def instruction_text(text: str) -> str:
+    text = NOTE_RE.sub(lambda match: match['body'], text)
     without_comments = re.sub(r'<!--.*?-->', ' ', text, flags=re.DOTALL)
     lines: list[str] = []
     for _, line in authored_lines(without_comments):
@@ -269,18 +285,13 @@ def instruction_text(text: str) -> str:
 
 def instruction_region(text: str) -> str:
     boundaries: list[int] = []
-    quiz_match = re.search(r'\[\[[^\n]*\]\]', text)
+    text = assessment_source(text)
+    quiz_match = RESPONSE_RE.search(text)
     if quiz_match:
         boundaries.append(quiz_match.start())
-    for macro in (
-        '@BerechneOCR', '@LLMQuiz', '@TextmarkerQuiz', '@Kachelfolge',
-        '@orthography', '@orthographytext', '@diktat', '@PentominoQuiz',
-        '@KoordQuiz', '@GeometrieQuiz', '@CoordinateQuiz', '@GeometryQuiz',
-        '@KonstruktionQuiz', '@ConstructionQuiz', '@UmfangQuiz', '@AreaQuiz',
-    ):
-        position = text.find(macro)
-        if position >= 0:
-            boundaries.append(position)
+    macro = QUIZ_RE.search(text)
+    if macro:
+        boundaries.append(macro.start())
     return text[:min(boundaries)] if boundaries else text
 
 
@@ -311,25 +322,35 @@ def declared_operator_ids(text: str) -> tuple[set[str], list[str]]:
 
 
 def assessment_units(block: str, start_line: int, task_number: int | None) -> list[AssessmentUnit]:
-    labels = list(PART_LABEL_RE.finditer(block))
+    # Keep offsets into the original for solutions and diagnostics. In a fullscreen
+    # note, the first visible characters belong to the second macro argument.
+    visible = assessment_source(block)
+    notes = list(NOTE_RE.finditer(visible))
+    starts = [(m.start(), m['label']) for m in PART_LABEL_RE.finditer(visible)
+              if not any(n.start() <= m.start() < n.end() for n in notes)]
+    for note in notes:
+        label = PART_LABEL_RE.match(note['body'].lstrip())
+        if label:
+            starts.append((note.start(), label['label']))
+    labels = sorted(starts)
     if not labels:
         return [AssessmentUnit(task_number, None, start_line, block)] if has_quiz(block) else []
 
     units: list[AssessmentUnit] = []
-    prefix = block[:labels[0].start()]
+    prefix = block[:labels[0][0]]
     if has_quiz(prefix):
         units.append(AssessmentUnit(task_number, None, start_line, prefix))
-    shared_ids = detected_operator_ids(prefix)
-    inherited = prefix if shared_ids and SHARED_SCOPE_RE.search(instruction_text(prefix)) else ''
-    for index, label_match in enumerate(labels):
-        end = labels[index + 1].start() if index + 1 < len(labels) else len(block)
-        part = block[label_match.start():end]
+    shared_ids = detected_operator_ids(prefix) if not has_quiz(prefix) else set()
+    inherited = prefix if shared_ids and SHARED_SCOPE_RE.search(instruction_text(assessment_source(prefix))) else ''
+    for index, (offset, label) in enumerate(labels):
+        end = labels[index + 1][0] if index + 1 < len(labels) else len(block)
+        part = block[offset:end]
         if not has_quiz(part):
             continue
         units.append(AssessmentUnit(
             task_number,
-            label_match.group('label'),
-            start_line + block[:label_match.start()].count('\n'),
+            label,
+            start_line + block[:offset].count('\n'),
             part,
             inherited,
         ))
@@ -344,7 +365,7 @@ def assessable_units(text: str, profile: str, header_end: int) -> list[Assessmen
             for task_number, start_line, block in blocks
             for unit in assessment_units(block, start_line, task_number)
         ]
-    if profile != 'course':
+    if profile == 'weekly':
         return []
     body = text[header_end:] if header_end else text
     exempt = re.search(
@@ -356,16 +377,32 @@ def assessable_units(text: str, profile: str, header_end: int) -> list[Assessmen
         body = body[:exempt.start()]
     if not has_quiz(body):
         return []
-    return assessment_units(body, line_of(text, header_end), None)
+    pages = list(re.finditer(r'(?m)^#{1,2}[ \t]+', assessment_source(body)))
+    offsets = [0] + [page.start() for page in pages if page.start()] + [len(body)]
+    return [
+        unit
+        for start, end in zip(offsets, offsets[1:])
+        for unit in assessment_units(body[start:end], line_of(text, header_end + start), None)
+    ]
 
 
 def manual_solutions(text: str) -> list[str]:
-    return [match.group('body').strip() for match in SOLUTION_BLOCK_RE.finditer(text)]
+    return [match.group('body').strip() for match in SOLUTION_BLOCK_RE.finditer(authored_source(text))]
 
 
 def known_template_solution(text: str) -> bool:
     for match in re.finditer(r'@BerechneOCR\(\s*`([^`]*)`', text):
         task = match.group(1).strip()
+        # README, "Resolve": conservative subset of one-variable polynomials.
+        expression = re.sub(r'\s+', '', task)
+        if expression.count('=') == 1 and len(set(re.findall('[a-zA-Z]', expression))) == 1:
+            number = r'\d+(?:[.,]\d+)?'
+            term = rf'(?:(?:{number}\*?)?[a-zA-Z](?:\^2)?|{number})'
+            side = rf'[+-]?{term}(?:[+-]{term})*'
+            options = text[match.end():].split('\n', 1)[0]
+            if (re.search(r'\baufgabe\s*=\s*gleichung\b', options, re.I)
+                    and all(re.fullmatch(side, arg) for arg in expression.split('='))):
+                return True
         if re.fullmatch(
             r'\d+(?:[.,]\d+)?\s*(?:\+|-|\*|:|/|\\cdot|\\times)\s*\d+(?:[.,]\d+)?',
             task,
@@ -398,9 +435,9 @@ def response_forms(text: str) -> tuple[bool, bool]:
         for value in re.findall(r'\[\[([^\n]*?)\]\]', text)
         if value.strip() not in {'?', '!'}
     ]
-    has_choice = any('|' in value or re.search(r'\(\s*[xX ]?\s*\)', value) for value in fields)
+    has_choice = bool(RADIO_RE.search(text)) or any('|' in value or re.search(r'\(\s*[xX ]?\s*\)', value) for value in fields)
     has_open = any('|' not in value and not re.search(r'\(\s*[xX ]?\s*\)', value) for value in fields)
-    has_open = has_open or '@LLMQuiz' in text or '@BerechneOCR' in text
+    has_open = has_open or bool(QUIZ_RE.search(text)) or '[[!]]' in text
     return has_choice, has_open
 
 
@@ -429,7 +466,7 @@ def solution_is_insufficient(operator_ids: set[str], solution: str) -> bool:
 
 def unit_name(unit: AssessmentUnit) -> str:
     if unit.task_number is None:
-        return 'Bewertbare Aufgabe'
+        return f'Bewertbare Aufgabe, Teil {unit.label})' if unit.label else 'Bewertbare Aufgabe'
     if unit.label is None:
         return f'Aufgabe {unit.task_number}'
     return f'Aufgabe {unit.task_number}, Teil {unit.label})'
@@ -445,7 +482,7 @@ def authored_lines(text: str) -> list[tuple[int, str]]:
     result: list[tuple[int, str]] = []
     fence: tuple[str, int] | None = None
     for number, line in enumerate(text.splitlines(), 1):
-        marker = re.match(r'^\s*(`{3,}|~{3,})(.*)$', line)
+        marker = fence_marker(line)
         if marker:
             run, tail = marker.groups()
             if fence is None:
@@ -465,7 +502,7 @@ def mask_fenced_bodies(text: str) -> str:
     for line in text.splitlines(keepends=True):
         content = line.rstrip('\r\n')
         ending = line[len(content):]
-        marker = re.match(r'^\s*(`{3,}|~{3,})(.*)$', content)
+        marker = fence_marker(content)
         if fence is None:
             output.append(line)
             if marker:
@@ -561,10 +598,18 @@ def split_macro_args(raw: str) -> list[str]:
     return args
 
 
+def matches_provider(url, markers):
+    try:
+        path = '/' + urlsplit(url).path.lower().strip('/') + '/'
+    except ValueError:
+        return False
+    return any('/' + marker.strip('/') + '/' in path for marker in markers)
+
+
 def provider_index(imports: list[tuple[str, int]], provider: str) -> int | None:
     markers = PROVIDER_MARKERS[provider]
     for index, (url, _) in enumerate(imports):
-        if any(marker in url.lower() for marker in markers):
+        if matches_provider(url, markers):
             return index
     return None
 
@@ -576,25 +621,39 @@ def visible_lines(text: str) -> list[tuple[int, str]]:
 
 def task_blocks(text: str) -> list[tuple[int, int, str]]:
     pattern = r'^##\s+Aufgabe\s+(\d+)(?:\s*:\s*\S.*)?\s*$'
-    matches = list(re.finditer(pattern, text, re.MULTILINE | re.IGNORECASE))
+    visible = assessment_source(text)
+    matches = list(re.finditer(pattern, visible, re.MULTILINE | re.IGNORECASE))
     blocks: list[tuple[int, int, str]] = []
     for index, match in enumerate(matches):
         end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        boundary = re.search(r'(?m)^#{1,2}[ \t]+', visible[match.end():end])
+        if boundary:
+            end = match.end() + boundary.start()
         blocks.append((int(match.group(1)), line_of(text, match.start()), text[match.start():end]))
     return blocks
 
 
+def blank_source(match: re.Match) -> str:
+    return re.sub(r'[^\n]', ' ', match.group())
+
+
+def authored_source(block: str) -> str:
+    '''Hide code and comments without moving line numbers or offsets.'''
+    source = mask_fenced_bodies(block)
+    source = re.sub(r'<!--.*?-->|<script\b[^>]*>.*?</script>', blank_source, source, flags=re.S | re.I)
+    # Backtick arguments of notes contain visible instructions. Other inline
+    # code is not an authored quiz or an operator.
+    spans = re.compile(NOTE_RE.pattern + r'|(?<!`)`[^`\n]+`(?!`)', re.S)
+    return spans.sub(lambda m: m.group() if m['body'] is not None else blank_source(m), source)
+
+
+def assessment_source(block: str) -> str:
+    return SOLUTION_BLOCK_RE.sub(blank_source, authored_source(block))
+
+
 def has_quiz(block: str) -> bool:
-    fields = re.findall(r'\[\[([^\n]*?)\]\]', block)
-    if any(value.strip() not in {'?', '!'} for value in fields):
-        return True
-    quiz_macros = (
-        '@BerechneOCR', '@LLMQuiz', '@TextmarkerQuiz', '@Kachelfolge',
-        '@orthography', '@diktat', '@PentominoQuiz', '@PentominoDockQuiz',
-        '@KoordQuiz', '@GeometrieQuiz', '@CoordinateQuiz', '@GeometryQuiz',
-        '@KonstruktionQuiz', '@ConstructionQuiz', '@UmfangQuiz', '@AreaQuiz',
-    )
-    return any(macro in block for macro in quiz_macros)
+    visible = assessment_source(block)
+    return bool(QUIZ_RE.search(visible) or RESPONSE_RE.search(visible))
 
 
 def shell_parts(text: str) -> tuple[str, str] | None:
@@ -800,14 +859,16 @@ def validate_template_positions(text: str, issues: list[Issue]) -> None:
         stripped = line.strip()
         previous = previous_nonblank(index)
 
-        if stripped == '@canvas':
-            if previous is None or not is_response_line(previous[1]):
+        if re.search(r'(?:^|\s)@canvas\b', stripped):
+            before = stripped.split('@canvas', 1)[0].strip()
+            answer = before or (previous[1] if previous else '')
+            if not is_response_line(answer) or not stripped.endswith('@canvas'):
                 add(
                     issues,
                     'error',
                     'template.position.canvas',
                     number,
-                    '@canvas muss dem zugehörigen Antwortfeld unmittelbar als nächster Inhaltsblock folgen.',
+                    '@canvas gehört direkt hinter das Antwortfeld oder unmittelbar auf den folgenden Block.',
                 )
 
         if stripped.startswith('@KachelgruppenCheck'):
@@ -915,7 +976,168 @@ def validate_template_positions(text: str, issues: list[Issue]) -> None:
                 )
 
 
-def validate(text: str, profile: str, reference_text: str | None = None) -> list[Issue]:
+GAP_RE = re.compile(r'(?m)^[ \t]*<!-- explain-gap: ([^<>\n]+?) -->[ \t]*$')
+RESET_RE = re.compile(r'(?m)^[ \t]*@resetter[ \t]*$')
+
+
+def audit_assessment(unit, block, topics, issues):
+    """Check observable conditions. A subject reviewer must still verify relevance."""
+    answer = RESPONSE_RE.search(block) or QUIZ_RE.search(block)
+    details = list(DETAILS_RE.finditer(block))
+    line = unit.line
+    if not details:
+        add(issues, 'error', 'task.adetails', line, f'{unit_name(unit)}: @ADetails fehlt.')
+    automatic = EXPLAIN_RE.search(block, answer.end()) if answer else None
+    tags = set()
+    for detail in details:
+        # The visible, offset-preserving mask hides backtick arguments.
+        raw = unit.text[detail.start(1):detail.end(1)]
+        scored, current = assessment(raw)
+        tags.update(current)
+        at = line + block[:detail.start()].count('\n')
+        if not scored:
+            add(issues, 'error', 'assessment.points', at, 'Nachvollziehbare nichtnegative BE fehlen.')
+        if not current:
+            add(issues, 'error', 'assessment.tags', at, 'Fachliche Bewertungstags fehlen.')
+        if topics is not None and automatic and not (current & topics):
+            add(issues, 'error', 'explain.topic', at, 'Kein Bewertungstag trifft ein verlinktes Thema in Explain.md.')
+    if 'tutorial' in tags:
+        target = instruction_region(unit.text)
+        # A separate reading instruction is not the assessed target.
+        target = re.sub(r'\b(?:Lies|Öffne|Beachte|Nutze)\b[^.!?\n]*\b(?:Tutorial|Bedienhinweis)\b[^.!?\n]*[.!?]',
+                        '', target, flags=re.I)
+        if not re.search(r'\b(?:LiaScript|Kursbedienung|Bedienhinweis|Tutorial)\b', target, re.I):
+            add(issues, 'error', 'explain.generic-topic', line, 'Tutorial setzt eine bewertete Bedienhandlung voraus.')
+        elif (topics is not None and tags & topics == {'tutorial'}
+              and tags - {'tutorial', 'kursbedienung', 'liascript', 'navigation', 'kursnavigation',
+                          'inhaltsverzeichnis', 'bedienung', 'einstellungen', 'vollbild', 'schriftgroße'}):
+            add(issues, 'warning', 'explain.tutorial-conflict', line,
+                'Tutorial ist der einzige Treffer neben anderen Tags. Bedienziel und Fachbewertung getrennt prüfen.')
+        elif topics is not None:
+            add(issues, 'review', 'explain.tutorial-review', line,
+                'Ist Kursbedienung selbst Prüfgegenstand? Ein Bedienhinweis oder eine Zusatzfrage genügt nicht.')
+    gaps = list(GAP_RE.finditer(mask_fenced_bodies(unit.text)))
+    justified = (topics is not None and '@Explain' not in block and len(details) == len(gaps) == 1
+                 and gaps[0].start() > details[0].end() and topic_key(gaps[0][1]) in tags
+                 and not (tags & topics) and answer and answer.end() < details[0].start())
+    if justified:
+        hints = re.findall(r'(?m)^[ \t]*\[\[\?\]\][ \t]+(.+)$', block[answer.end():details[0].start()])
+        if not any(re.search(r'\w', hint) and not re.fullmatch(
+                r'(?:Tipp|Hinweis|Hilfe|Sieh genau hin|Versuche es erneut|Denk nach|Lies die Aufgabe noch einmal)[.!? ]*', hint.strip(), re.I)
+                   for hint in hints):
+            add(issues, 'error', 'explain.gap-hint', line, 'Bei einer Kataloglücke ist ein konkreter Fachhinweis Pflicht.')
+        add(issues, 'review', 'explain.gap', line,
+            f'{gaps[0][1]}: fehlende fachliche Alternative, BE, Tags, Hilfeschritt und vollständige Lösung belegen.')
+    else:
+        if not automatic:
+            add(issues, 'error', 'task.explain', line, f'{unit_name(unit)}: der adaptive Hinweis [[?]] @Explain fehlt.')
+        if gaps:
+            add(issues, 'error', 'explain.gap-invalid', line, 'Lücke nicht eindeutig, Thema vorhanden oder Katalog ungeprüft.')
+    if topics is None or not answer:
+        return
+    solution = SOLUTION_BLOCK_RE.search(authored_source(unit.text))
+    resets = list(RESET_RE.finditer(block))
+    ends = [m.start() for m in (solution, *resets, *details) if m]
+    if details and has_quiz(block[details[-1].end():]):
+        add(issues, 'error', 'assessment.chain', line, 'Weitere Eingabe nach dem letzten Bewertungsblock ohne eigene Zuordnung.')
+    if automatic and ends and automatic.start() > min(ends):
+        add(issues, 'error', 'quiz.order', line, 'Hinweis gehört vor Lösung, Reset und Bewertung.')
+    if len(resets) > 1 and len(details) == 1 and not has_quiz(block[resets[0].end():resets[-1].start()]):
+        add(issues, 'error', 'reset.duplicate', line, 'Mehrere Resets ohne weiteres Quiz.')
+    if resets and (resets[0].start() < answer.start() or (details and resets[-1].start() > details[-1].start())):
+        add(issues, 'error', 'reset.order', line, 'Reset gehört zum vorangehenden Quiz vor @ADetails.')
+    if not resets and RESPONSE_RE.search(block) and not QUIZ_RE.search(block):
+        add(issues, 'review', 'reset.review', line, 'Einzelreset für diesen Übungstyp sinnvoll und unterstützt?')
+
+
+CALL = re.compile(r'(?m)^[ \t]*@(\w+)\([ \t]*`([^`\n]*)`')
+IDENTIFIER = re.compile(r'[\w.-]+')
+RECON = RESETTER_RECON | {'Reconstruction', 'Rekonstruktion', 'ReconstructionWithOptions', 'RekonstruktionMitOptionen'}
+
+
+def audit_boards(text, complete, issues):
+    """Only reason about literal calls and stable IDs within one page."""
+    source = mask_fenced_bodies(text)
+    visible = assessment_source(text)
+    boundaries = [0, *(m.start() for m in re.finditer(r'(?m)^#{1,2}[ \t]+', visible)), len(text)]
+    for start, end in zip(boundaries, boundaries[1:]):
+        calls, declared, resets = [], set(), set()
+        for match in CALL.finditer(source, start, end):
+            if not visible[match.start():match.start(1)].strip():
+                continue
+            name, spec = match.groups()
+            line = line_of(text, match.start())
+            parts = [arg.strip() for arg in spec.split(';')]
+            if name in {'CoordinateSystem', 'Koordinatensystem', 'AxisLabel', 'AchsenBeschriftung'}:
+                ident = re.search(r'(?:^|;)\s*id\s*=\s*([^;]+)', spec)
+                if not ident:
+                    continue
+                board = ident[1].strip()
+            elif name == 'Schar' and len(parts) >= 4:
+                board = parts[3]
+            elif name in RECON or name in {'DGS', 'Vollbildnotiz', 'FullscreenNote', 'CreatePoint',
+                                          'ErzeugePunkt', 'CoordinateQuiz', 'KoordQuiz', 'GeometryQuiz',
+                                          'GeometrieQuiz', 'Point', 'Punkt'}:
+                board = parts[0]
+            else:
+                continue
+            if not IDENTIFIER.fullmatch(board):
+                continue
+            if name in {'CoordinateSystem', 'Koordinatensystem'}:
+                if board in declared:
+                    add(issues, 'error', 'coordinate.duplicate-id', line, f'Board {board} mehrfach auf derselben Seite definiert.')
+                declared.add(board)
+            calls.append((name, board, line, parts, match))
+        for name, board, line, parts, match in calls:
+            if complete and board not in declared:
+                add(issues, 'error' if declared else 'review', 'coordinate.unknown-id', line,
+                    f'Board {board} auf dieser Seite nicht explizit definiert.')
+            drawing = name in RECON or name in {'KoordQuiz','GeometrieQuiz','GeometryQuiz','CoordinateQuiz'}
+            if name in {'CreatePoint', 'ErzeugePunkt'} and (
+                    len(parts) < 4 or not all(parts[:4]) or not re.match(r'\s*,\s*`\s*<!--', source[match.end():end])):
+                add(issues, 'error', 'coordinate.point', line, 'Punkt benötigt Board, Name, beide Zielwerte und Quizkommentar.')
+            if drawing and not any(b == board and n in {'Vollbildnotiz', 'FullscreenNote'}
+                                   and (note := NOTE_RE.match(source, m.start(1) - 1)) and note['body'].strip()
+                                   for n, b, _, _, m in calls):
+                add(issues, 'review', 'coordinate.fullscreen', line, f'Bleibt der Auftrag für {board} im Vollbild sichtbar?')
+            if name in RECON:
+                if not any(n in {'DGS', 'Schar'} and b == board for n,b,*_ in calls):
+                    add(issues, 'review', 'coordinate.interaction', line,
+                        'Welche Zeichenwerkzeuge oder Funktionen können Lernende hier bedienen?')
+                if (len(parts) < 3 or not parts[1] or not parts[2]
+                        or re.fullmatch(r'-\d+(?:[.,]\d+)?', parts[2])):
+                    add(issues, 'error', 'coordinate.target', line, 'Zielterm und Toleranz der Rekonstruktion prüfen.')
+                for n,b,_,_,m in calls:
+                    if b == board and n == 'DGS':
+                        tools = re.search(r'\btools\s*=\s*\[([^\]]*)\]', m[2])
+                        if tools and not {'910','920','930'}.issubset(re.findall(r'\d+', tools[1])):
+                            add(issues, 'review', 'coordinate.tools', line, 'Freihand, Radierer und Regression oder belegte Schar prüfen.')
+            if drawing or name in {'CreatePoint', 'ErzeugePunkt'}:
+                following = visible[match.end():end]
+                reset = RESET_RE.search(following)
+                owns_reset = reset is not None and not has_quiz(following[:reset.start()])
+                if name in RESETTER_RECON and not owns_reset:
+                    add(issues, 'error', 'reset.required', line,
+                        'Der Resetter-Rekonstruktionsaufruf benötigt einen eigenen @resetter.')
+                if owns_reset and name in RECON - RESETTER_RECON:
+                    add(issues, 'error', 'reset.reconstruction', line,
+                        'Einzelreset der Rekonstruktion ist nur für @ResetterRekonstruktion oder '
+                        '@ResetterReconstruction belegt. Bei Coordinate-Varianten den Einzelreset weglassen.')
+                if owns_reset:
+                    if board in resets:
+                        add(issues, 'error', 'reset.board', line, f'Mehrere zurücksetzbare Quizze teilen Board {board}.')
+                    resets.add(board)
+
+
+def protected_language(text):
+    """Only plain prose lines may change. Preserve all quiz, macro and markup lines."""
+    _, _, end = parse_header(text)
+    return [line if not re.fullmatch(r'[\w ,.!?„“»«–-]+', line) or not line.strip() else '<prose>'
+            for line in text[end:].splitlines()]
+
+
+def validate(text: str, profile: str, reference_text: str | None = None, *, collection: bool = False,
+             topics: set[str] | None = None, language_only: bool = False) -> list[Issue]:
     issues: list[Issue] = []
     text = normalize_line_endings(text, issues)
     fence_diagnostics(text, issues)
@@ -1005,27 +1227,56 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
         if not after_ok:
             add(issues, 'error', 'spacing.after-heading', number, 'Nach einer Überschrift muss genau eine Leerzeile stehen.')
 
+    static_coordinate = any(
+        'lia-coordinate' in url.lower() and url.lower().endswith('/readme.static.md') for url, _ in imports
+    )
+    if collection:
+        if static_coordinate:
+            add(issues, 'error', 'import.collection', 1, 'Der Sammlungskopf benötigt die interaktive Coordinate-README.')
+        if profile != 'course' or reference_text is not None:
+            add(issues, 'error', 'collection.profile', 1, 'Sammlungskopf nur für neue Einzelaufgaben im Profil course.')
+        for provider in COLLECTION_PROVIDERS:
+            if provider_index(imports, provider) is None:
+                add(issues, 'error', 'import.collection', 1, f'Sammlungskopf benötigt {provider}.')
+        # Derive repository identities from the maintained head, not a second URL list.
+        template = (ROOT / 'assets/schullia-collection-template.md').read_text('utf8')
+        for expected, _ in parse_header(template)[1]:
+            owner_repo = urlsplit(expected).path.lower().split('/')[1:3]
+            for url, number in imports:
+                if not matches_provider(url, (owner_repo[-1],)):
+                    continue
+                actual = urlsplit(url)
+                path = actual.path.lower().split('/')
+                if (actual.scheme != 'https' or actual.hostname != 'raw.githubusercontent.com'
+                        or path[1:3] != owner_repo or len(path) < 5 or path[-1] != 'readme.md'):
+                    add(issues, 'error', 'import.collection-source', number,
+                        f'Sammlungskopf erwartet die öffentliche README von {"/".join(owner_repo)}.')
+        if provider_index(imports, 'board_mode') not in (0, None):
+            add(issues, 'error', 'import.order', 1, 'Board-Mode steht im Sammlungskopf zuerst.')
+        if provider_index(imports, 'loot') is not None:
+            add(issues, 'error', 'import.collection-loot', 1, 'Kein Loot im Basiskurs der Sammlung.')
+
     urls = [url for url, _ in imports]
     for url in sorted(set(urls)):
         if urls.count(url) > 1:
             line = next(number for candidate, number in imports if candidate == url)
             add(issues, 'error', 'import.duplicate', line, f'Import ist doppelt vorhanden: {url}')
     for provider, markers in PROVIDER_MARKERS.items():
-        matches = [(url, number) for url, number in imports if any(marker in url.lower() for marker in markers)]
+        matches = [(url, number) for url, number in imports if matches_provider(url, markers)]
         if len(matches) > 1:
             add(issues, 'error', 'import.provider-duplicate', matches[1][1], f'Template {provider} ist über mehrere direkte Imports eingebunden.')
 
     required: dict[str, tuple[str, ...]] = {
         'abcjs': ('@ABCJS.',),
         'avr8js': ('@AVR8js.',),
-        'mathpath': ('@Explain',),
+        'mathpath': ('@Explain', '@Lernpfad', '@tooltip('),
         'freeze': ('@ADetails', '@Abgabe', '@Auswertung', '@Exam'),
         'globalquiz': ('@global(', '@globalforced('),
-        'resetter': ('@resetter',),
+        'resetter': ('@resetter', '@ResetterRekonstruktion(', '@ResetterReconstruction(', '@Resetter.version'),
         'algebrite': ('@Algebrite.',),
         'canvas_ocr': ('@BerechneOCR', '@canvas'),
         'jsxgraph': ('@JSX.',),
-        'coordinate': ('@CoordinateSystem', '@Koordinatensystem', '@DGS', '@Punkt', '@Point', '@PlotFunction'),
+        'coordinate': ('@ResetterRekonstruktion(', '@ResetterReconstruction(') + tuple('@' + name + '(' for name in sorted(COORDINATE)),
         'electro': ('@Electro',),
         'pentomino': ('@Pentomino',),
         'llm': ('@LLM',),
@@ -1043,28 +1294,42 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
             '@Reservefolie',
         ),
     }
+    active_calls = authored_source(text[header_end:])
+    if complete_course and re.search(
+        r'''(?i)<(?:section|div)\b[^>]*\bclass\s*=\s*["'][^"']*\b(?:dynFlex|flex-child)\b''',
+        active_calls,
+    ) and provider_index(imports, 'dynflex') is None:
+        add(issues, 'error', 'import.missing', 1, 'Direkter Import für lia-DynFlex fehlt.')
     if complete_course and provider_index(imports, 'board_mode') is None:
         add(issues, 'error', 'import.complete-core', 1, 'Vollständige Kurse benötigen einen direkten lia-board-mode-Import.')
     if complete_course:
         for provider, macros in required.items():
-            if any(macro in live_text for macro in macros) and provider_index(imports, provider) is None:
+            source = live_text if provider == 'timer' else active_calls
+            if any(macro in source for macro in macros) and provider_index(imports, provider) is None:
                 add(issues, 'error', 'import.missing', 1, f'Direkter Import für {provider} fehlt.')
-        if '@Explain' in live_text and provider_index(imports, 'freeze') is None:
+        if '@Explain' in MANUAL_EXPLAIN_RE.sub('', active_calls) and provider_index(imports, 'freeze') is None:
             add(issues, 'error', 'import.explain-freeze', 1, '@Explain benötigt den direkten Freeze-Import für @ADetails.')
     if profile == 'weekly':
         for provider in ('freeze', 'mathpath'):
             if provider_index(imports, provider) is None:
                 add(issues, 'error', 'import.weekly-core', 1, f'Wochenaufgabe benötigt den Standardimport {provider}.')
 
-    canvas_used = '@BerechneOCR' in live_text or bool(re.search(r'^\s*@canvas\s*$', live_text, re.MULTILINE))
-    coordinate_used = any(macro in live_text for macro in required['coordinate'])
-    pentomino_used = any(macro in live_text for macro in required['pentomino'])
-    electro_used = any(macro in live_text for macro in required['electro'])
+    canvas_used = any(macro in active_calls for macro in required['canvas_ocr'])
+    coordinate_used = any(macro in active_calls for macro in required['coordinate'])
+    pentomino_used = any(macro in active_calls for macro in required['pentomino'])
+    electro_used = any(macro in active_calls for macro in required['electro'])
     if complete_course:
         dependency_rules = []
         if canvas_used:
             dependency_rules.append(('algebrite', 'lia-canvas-ocr benötigt Algebrite als direkten vorherigen Import.'))
-        if coordinate_used:
+        if static_coordinate:
+            boards = re.findall(r'@(?:CoordinateSystem|Koordinatensystem)\(\s*`([^`]+)`', live_text)
+            if (any('@' + name + '(' in active_calls for name in COORDINATE - STATIC_COORDINATE)
+                    or any(not re.search(r'\b(?:static|statisch)\s*=\s*1\b', spec)
+                           or re.search(r'\bmode\s*=\s*3d\b', spec, re.I) for spec in boards)):
+                add(issues, 'error', 'import.coordinate-static', 1,
+                    'README.static.md erlaubt nur statische 2D-Boards mit static=1 oder statisch=1.')
+        elif coordinate_used:
             dependency_rules.append(('jsxgraph', 'lia-coordinate benötigt JSXGraph als direkten vorherigen Import.'))
         if pentomino_used:
             dependency_rules.extend((
@@ -1094,6 +1359,7 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
             if before_index is not None and after_index is not None and before_index > after_index:
                 add(issues, 'error', 'import.order', imports[after_index][1], f'Import {before} muss vor {after} stehen.')
 
+    visible_lines_for_hints = assessment_source(text).splitlines()
     for index, line in enumerate(lines):
         number = index + 1
         stripped = line.strip()
@@ -1111,9 +1377,9 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
                 )
         if line.strip().startswith('[[?]]') and index > 0 and not lines[index - 1].strip():
             add(issues, 'error', 'spacing.quiz-hint', number, 'Zwischen Quizblock und Hinweis darf keine Leerzeile stehen.')
-        if '@Explain' in line:
-            if not re.search(r'^\s*\[\[\?\]\]\s+@Explain\s*$', line):
-                add(issues, 'error', 'hint.explain-syntax', number, '@Explain muss als eigener Hinweis [[?]] @Explain stehen.')
+        hint_line = visible_lines_for_hints[index]
+        if '@Explain' in MANUAL_EXPLAIN_RE.sub('', hint_line) and not EXPLAIN_RE.fullmatch(hint_line):
+            add(issues, 'error', 'hint.explain-syntax', number, 'Automatisches @Explain muss als eigener Hinweis [[?]] @Explain stehen.')
         if line.strip().startswith('@resetter'):
             before_blank = index > 0 and not lines[index - 1].strip() and (index < 2 or lines[index - 2].strip())
             after_blank = index + 1 < len(lines) and not lines[index + 1].strip() and (index + 2 >= len(lines) or lines[index + 2].strip())
@@ -1145,7 +1411,28 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
     for match in outside_unit.finditer(live_text):
         add(issues, 'error', 'units.outside-answer', line_of(text, match.start()), 'Die Einheit steht außerhalb des Antwortfelds und wird deshalb nicht mitgeprüft.')
 
+    if topics is not None:
+        audit_boards(text, complete_course, issues)
+        for manual in MANUAL_EXPLAIN_RE.finditer(active_calls):
+            raw = text[header_end + manual.start():header_end + manual.end()]
+            if topic_key(raw[len('@Explain('):-1].strip(' `')) not in topics:
+                add(issues, 'error', 'explain.manual', line_of(text, header_end + manual.start()),
+                    'Manuelles Explain-Thema ist nicht verlinkt.')
+        if collection:
+            for label in PART_LABEL_RE.finditer(assessment_source(text)):
+                if not re.fullmatch(r'\s*\*\*\$[a-z]\)\\;\\;\$\*\*', label.group()):
+                    add(issues, 'review', 'style.label', line_of(text, label.start()),
+                        r'Abweichung vom bevorzugten **$a)\;\;$** mit Original oder Auftrag abgleichen.')
+        if re.search(r'<script\b|<canvas\b|<iframe\b', live_text, re.I):
+            add(issues, 'review', 'template.custom', 1, 'Eigenlösung mit vorhandenen Template-Kombinationen abgleichen.')
     units = assessable_units(text, profile, header_end)
+    preserved = (language_only and profile == 'course' and reference_text is not None
+                 and protected_language(text) == protected_language(reference_text)
+                 and len(units) == 1 and units[0].task_number is None
+                 and not DETAILS_RE.search(assessment_source(text)))
+    if language_only and not preserved:
+        add(issues, 'error', 'shell.interaction', 1,
+            'Reine Sprachkorrektur nur bei unveränderter einzelner unbewerteter Bestandsinteraktion.')
     header_operators: set[str] = set()
     if len(units) == 1:
         for tag_value in metadata.get('tags', []):
@@ -1186,7 +1473,7 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
                 f'{name}: sichtbarer Operator und Operatorangabe widersprechen sich.',
             )
 
-        has_choice, has_open = response_forms(unit.text)
+        has_choice, has_open = response_forms(assessment_source(unit.text))
         choice_only = has_choice and not has_open
         if choice_only and operator_ids & (
             {'berechnen', 'ermitteln', 'loesen'}
@@ -1220,7 +1507,11 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
                 unit.line,
                 f'{name}: belegte Template-Lösung und manueller Lösungsblock sind möglicherweise redundant.',
             )
-        if not solutions and not template_solution:
+        if (preserved and not solutions and not template_solution and choice_only
+                and re.search(r'\[\[\s*\([^]\n]+\)\s*\|[^]\n]+\]\]', assessment_source(unit.text))):
+            add(issues, 'review', 'shell.inherited', unit.line,
+                'Vorhandene native Auswahl ohne Lösungsblock unverändert. Nur Sprachänderung beauftragt?')
+        elif not solutions and not template_solution:
             add(
                 issues,
                 'error',
@@ -1239,37 +1530,15 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
                     f'{name}: die Lösung ist für den sichtbaren Operator statisch erkennbar zu knapp.',
                 )
 
-    for task_number, start_line, block in task_blocks(text):
-        if has_quiz(block):
-            if '@ADetails' not in block:
-                add(issues, 'error', 'task.adetails', start_line, f'Aufgabe {task_number}: @ADetails fehlt.')
-            if '[[?]] @Explain' not in block:
-                add(issues, 'error', 'task.explain', start_line, f'Aufgabe {task_number}: der adaptive Hinweis [[?]] @Explain fehlt.')
-            details = re.findall(r'^\s*@ADetails\(([^)]*)\)\s*$', block, re.MULTILINE)
-            context = re.sub(
-                r'^\s*@ADetails\(.*?\)\s*$',
-                '',
-                block,
-                flags=re.MULTILINE,
-            )
-            if (
-                any(re.search(r'(?:^|[;,])\s*Tutorial\s*(?:,|$)', item, re.IGNORECASE)
-                    for item in details)
-                and not re.search(
-                    r'\b(?:LiaScript|Kursbedienung|Bedienhinweis|Tutorial)\b',
-                    context,
-                    re.IGNORECASE,
-                )
-            ):
-                add(
-                    issues,
-                    'error',
-                    'explain.generic-topic',
-                    start_line,
-                    f'Aufgabe {task_number}: „Tutorial“ ist ohne Bedienlernziel kein fachlich passendes Explain-Thema.',
-                )
-            if '@resetter' not in block and '@BerechneOCR' not in block:
-                add(issues, 'warning', 'task.resetter', start_line, f'Aufgabe {task_number}: @resetter fehlt.')
+    visible_units = [(unit, assessment_source(unit.text)) for unit in units]
+    scored = {unit.task_number for unit, block in visible_units if DETAILS_RE.search(block)}
+    for unit, block in visible_units:
+        start_line = unit.line
+        name = unit_name(unit)
+        # Native, unscored standalone interactions and protected legacy courses
+        # can lack scoring metadata. Numbered or scored parts cannot borrow it.
+        if profile == 'task' or unit.task_number is not None or collection or unit.task_number in scored:
+            audit_assessment(unit, block, topics, issues)
         unit_required = bool(re.search(
             r'\b(?:mit|inklusive|einschließlich)\s+(?:der\s+)?Einheit\b|\bgib[^.\n]{0,80}\bEinheit\b',
             block,
@@ -1278,15 +1547,15 @@ def validate(text: str, profile: str, reference_text: str | None = None) -> list
         if unit_required and has_quiz(block) and '@BerechneOCR' not in block:
             answer_fields = re.findall(r'\[\[([^\]\n]*)\]\]', block)
             if not any(contains_quantity(field) for field in answer_fields):
-                add(issues, 'error', 'units.answer-missing', start_line, f'Aufgabe {task_number}: verlangte Einheit fehlt im Antwortfeld.')
-            algebrite_calls = list(ALGEBRITE_RE.finditer(block))
+                add(issues, 'error', 'units.answer-missing', start_line, f'{name}: verlangte Einheit fehlt im Antwortfeld.')
+            algebrite_calls = list(ALGEBRITE_RE.finditer(unit.text))
             if algebrite_calls:
                 expected_values = [split_macro_args(call.group('args'))[0] for call in algebrite_calls]
                 if not any(contains_quantity(value) for value in expected_values):
-                    add(issues, 'error', 'units.validator-missing', start_line, f'Aufgabe {task_number}: verlangte Einheit fehlt im Validator-Sollwert.')
-            solutions = re.findall(r'^\*{8,}\s*$\n(.*?)^\*{8,}\s*$', block, re.MULTILINE | re.DOTALL)
+                    add(issues, 'error', 'units.validator-missing', start_line, f'{name}: verlangte Einheit fehlt im Validator-Sollwert.')
+            solutions = manual_solutions(unit.text)
             if solutions and not any(contains_quantity(solution) for solution in solutions):
-                add(issues, 'error', 'units.solution-missing', start_line, f'Aufgabe {task_number}: verlangte Einheit fehlt in der Musterrechnung.')
+                add(issues, 'error', 'units.solution-missing', start_line, f'{name}: verlangte Einheit fehlt in der Musterrechnung.')
 
     terminology = (
         (r'\bStundenkilometer\b', 'km/h statt „Stundenkilometer“ verwenden.'),
@@ -1363,6 +1632,8 @@ def main() -> int:
     parser.add_argument('path', type=Path, help='Zu prüfende Markdown-Datei')
     parser.add_argument('--profile', choices=('course', 'weekly', 'task'), required=True)
     parser.add_argument('--reference-shell', type=Path, help='Referenz für einen zu bewahrenden Kursrahmen')
+    parser.add_argument('--collection', action='store_true', help='Standardkopf der Aufgabensammlung im Profil course prüfen')
+    parser.add_argument('--language-only', action='store_true', help='Nur Prosa einer unbewerteten Referenzauswahl ändern')
     parser.add_argument('--strict', action='store_true', help='Warnungen ebenfalls als Fehlschlag behandeln')
     parser.add_argument('--json', action='store_true', help='Maschinenlesbare Ausgabe')
     args = parser.parse_args()
@@ -1371,7 +1642,14 @@ def main() -> int:
     reference_text = None
     if args.reference_shell:
         reference_text = args.reference_shell.read_bytes().decode('utf-8-sig')
-    issues = validate(text, args.profile, reference_text)
+    topics = None
+    if re.search(r'@(?:Explain|ADetails)\b|explain-gap:', authored_source(text)) or args.collection or args.profile != 'course':
+        try:
+            topics, _ = load_topics()
+        except ValueError as exc:
+            parser.error(str(exc))
+    issues = validate(text, args.profile, reference_text, collection=args.collection,
+                      topics=topics, language_only=args.language_only)
 
     if args.json:
         print(json.dumps([asdict(issue) for issue in issues], ensure_ascii=False, indent=2))
@@ -1380,7 +1658,8 @@ def main() -> int:
             print(f'{args.path}:{issue.line}: {issue.severity.upper()} {issue.code}: {issue.message}')
         errors = sum(issue.severity == 'error' for issue in issues)
         warnings = sum(issue.severity == 'warning' for issue in issues)
-        print(f'{errors} Fehler, {warnings} Warnungen')
+        reviews = sum(issue.severity == 'review' for issue in issues)
+        print(f'{errors} Fehler, {warnings} Warnungen, {reviews} manuelle Prüfungen')
     else:
         print(f'{args.path}: OK ({args.profile})')
 

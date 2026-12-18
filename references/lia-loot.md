@@ -11,8 +11,8 @@ python scripts/search_knowledge.py search Gamification --type document --source 
 ```
 
 Diese Referenz und [lia-loot-options.json](lia-loot-options.json) wurden gegen
-Revision `5e5255cfa94c494fee1fd67b1b66f77baaad918c` und den README-SHA-256
-`b1589f8fd07a76e2b1e3fb4828b3cb0374fb93af33a6396eb389529944202e6a`
+Revision `3af254347127f6e63642bf756e0477afd8955952` und den README-SHA-256
+`43d4520dbea447836f56198365498776eea20d335b6837b185e07351705cf5a7`
 geprüft. Weicht der aktuelle Snapshot ab, lies README, Quellcode und Tests erneut
 und aktualisiere beide Referenzen, bevor du neue Syntax behauptest.
 
@@ -105,6 +105,7 @@ sind kein Grund, uneinheitliche Syntax zu erzeugen.
 | `@Taschenlampe` | `@Taschenlampe([fundoptionen...])` | kursweiter Lichtkegel zum Freigeben von Nebel |
 | `@Shop` | `@Shop(artikel=preis[; artikel=preis...])` | einmal kaufbare belegte Angebote; Preise aus Gold, Diamanten und Energie |
 | `@Atlaskarte` | `@Atlaskarte([fundoptionen...])` | findbare Fortschrittsübersicht |
+| `@HighscoreInfo` | `@HighscoreInfo([fundoptionen...])` | einmalige Fortschrittstafel, optionaler Wert über Perk |
 | `@Perk` | `@Perk(perk; [fundoptionen...])` | findbare belegte Verbesserung; Prozentwerte 1 bis 500 |
 | `@Axt` | `@Axt([fundoptionen...])` | kursweites Aktionswerkzeug für `@Kiste` |
 | `@Schaufel` | `@Schaufel([fundoptionen...])` | einmaliges Aktionswerkzeug für Erde |
@@ -252,6 +253,20 @@ Ohne `anker` beginnt er bei vorab erkannten globalen Funden mit der
 Quellkatalogisierung, bei lokalen Funden mit dem ersten Rendern; mit `anker`
 beim ersten Betreten der Quellfolie. Nach Ablauf bleibt nur noch die jeweilige
 Umweltbedingung als Sichtbarkeitsgate.
+
+### Fortschritt und Startausstattung
+
+README Z. 571–605 und 652–706, `src/highscore-info.ts`,
+`src/bonus-options.ts` sowie `tests/browser/highscore-info.spec.mjs`
+statisch abgeglichen. `@HighscoreInfo` zählt als Item. Es zeigt den Anteil
+gelöster oder aufgelöster Quizze. `@Perk(HighscoreWert)` ergänzt den gerundeten
+Wert bei vorhandener Tafel. Das ersetzt keine Highscore-Konfiguration.
+
+`startinventar` übergibt die in `starting_inventory.applies_to` genannten
+dauerhaften Items bereits beim Start. Im Witness als Anfangsbestand führen.
+Kein Pickup, keine Erwerbsbedingungen, Verzögerungen, Schichten oder
+verschachtelten Deklarationen. Verwechsle diese Option nicht mit einer
+Startmenge von Ressourcen. Klärung und gesonderte Phase bleiben unverändert.
 
 ### Shop, Atlas, Perks und zusätzliche Werkzeuge
 

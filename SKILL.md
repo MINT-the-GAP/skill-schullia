@@ -69,8 +69,7 @@ behaupte keine lokale Suche, Profilbildung oder Verwendung.
   HTML-Kommentar und füge dort kein `author`-Feld hinzu.
 - Setze den Hauptkopf eines neu erzeugten vollständigen LiaScript-Dokuments an
   den Dateianfang zwischen `<!--` und `-->`. Lies dafür
-  [liascript-basics.md](references/liascript-basics.md) und verwende
-  [liascript-course-template.md](assets/liascript-course-template.md).
+  [liascript-basics.md](references/liascript-basics.md) und verwende die zum Auftrag passende Vorlage aus dem Ausgabevertrag.
 - Erzeuge für einen Aufgabenausschnitt keinen zweiten Hauptkopf. Bewahre beim
   Bearbeiten eines vorhandenen Kurses dessen Kopf und ergänze nur begründete
   Angaben oder benötigte Importe.
@@ -165,35 +164,32 @@ Reihenfolgevertrag.
 
 ### Aufgabe erstellen oder überarbeiten
 
-1. Lies zuerst den verbindlichen
-   [SchulLia-Ausgabevertrag](references/authoring-contract.md) und bestimme das
-   Ausgabeprofil nach dem folgenden Punkt. Lies danach den
-   [SchulLia-Hausstil](references/authoring-style.md). Wähle für einen
-   vollständigen `weekly`- oder Mehr-Aufgaben-`course`-Kurs anschließend ein
-   passendes
-   [Kurskompositionsprofil](references/course-composition-profiles.md); ein
-   ausdrückliches `task`-Fragment benötigt keines. Wähle erst danach mit dem
-   [Aufgabenarchetypen-Katalog](references/task-archetypes.md) für jede
-   geplante Lernhandlung die zur Antwortform passende Grundstruktur. Lies
-   anschließend
-   [liascript-basics.md](references/liascript-basics.md),
-   [operator-taxonomy.md](references/operator-taxonomy.md) und
-   [quiz-structures.md](references/quiz-structures.md). Ziehe für die
-   zeilengenaue maschinelle Selbstprüfung zusätzlich den
-   [Syntaxvertrag](references/syntax-contract.json) heran und lies danach die
-   [Template-Auswahl](references/template-options.md). Gehe deren gesamte
-   Einsatzmatrix durch und lade danach nur die zum Lernziel passenden
-   Detailreferenzen. Plane passende Makros und Zusatzoptionen bereits in der
-   ersten Fassung ein; warte nicht darauf, dass der Nutzer sie einzeln nennt.
-   Der Hausstil ist auch bei einer strukturellen oder gestalterischen
-   Überarbeitung vorhandener Aufgaben und Kurse verbindlich zu lesen.
+1. Lies den [SchulLia-Ausgabevertrag](references/authoring-contract.md) und
+   den [SchulLia-Hausstil](references/authoring-style.md). Kläre aus dem
+   Auftrag zuerst Ziel, bewertete Handlung, Antwortform und Umfang. Ein kurzer
+   Fachauftrag reicht. Wähle selbst eine typische, altersgerechte Staffelung
+   aus den Originalen und benenne entscheidende Annahmen. Erfinde keine
+   weiteren Lernziele, um ein Makro einsetzen zu können.
+   Lade Referenzen im selben Arbeitsstand einmal und abschnittsweise.
+   Wähle für vollständige Kurse im [Kurskompositionsprofil](references/course-composition-profiles.md)
+   nach der Übersicht nur das passende Profil mit seinen Grenzen. Eine
+   eigenständige Aufgabe erhält `CP-COURSE-SINGLE-TASK`, ein `task`-Fragment
+   keines. Lies im [Archetypen-Katalog](references/task-archetypes.md) die
+   Auswahlregeln und die zur jeweiligen Handlung passenden Einträge.
+   Lies die einschlägigen Abschnitte in [Grundsyntax](references/liascript-basics.md),
+   [Operatoren](references/operator-taxonomy.md), [Quizformen](references/quiz-structures.md)
+   und [Syntaxvertrag](references/syntax-contract.json). Prüfe die gesamte
+   Einsatzmatrix der [Template-Auswahl](references/template-options.md) und
+   vertiefe nur die gewählten Kombinationen einschließlich Abhängigkeiten.
 2. Bestimme genau ein Ausgabeprofil: `weekly` für eine vollständige
    Wochenaufgabe, `course` für einen anderen vollständigen Kurs einschließlich
    einer einzelnen eigenständig nutzbaren Aufgabe oder `task` ausschließlich
    für einen ausdrücklich verlangten Einfügeausschnitt. Eine Aufgabenzahl von
    eins begründet noch kein `task`-Profil. Verwende bei `weekly` die
    [Wochenaufgabenvorlage](assets/schullia-weekly-course-template.md), bei
-   `course` die [Kursvorlage](assets/liascript-course-template.md) und bei
+   neuen Einzelaufgaben standardmäßig den [Sammlungskopf](assets/schullia-collection-template.md)
+   im Profil `course`. Für ausdrücklich schlanke oder native Aufgaben, fremde
+   Projektvorgaben und sonstige Kurse gilt die [Kursvorlage](assets/liascript-course-template.md), bei
    `task` die [Aufgabenblockvorlage](assets/schullia-task-fragment-template.md).
    Ein vorhandener, ausdrücklich vorgegebener Kursrahmen hat Vorrang und wird
    mit `--reference-shell` geschützt. Nur vollständige Kurse erhalten einen
@@ -204,7 +200,10 @@ Reihenfolgevertrag.
    ausdrücklich genannten Projektvorgabe. Erfinde keine Person und leite den
    Autor nicht aus Repository-Eigentum ab. Verwende bei mehreren Autoren eine
    mit Semikolons getrennte `author:`-Angabe.
-4. Suche mindestens drei reale Aufgabenbeispiele mit
+4. Wähle ein prägendes Original und ergänzende Beispiele nach Lernhandlung,
+   Antwortform, Fach, Stufe und Umfang. Folge der
+   [Auswahl im Hausstil](references/authoring-style.md#originale-auswählen).
+   Suche mindestens drei reale Aufgabenbeispiele mit
    `--usage-context task-content`; begrenze nach Fach, Thema, Operator oder
    Quiztyp. Suche bei einem vollständigen Kurs zusätzlich mindestens drei nach
    Fach, Klassenstufe oder Lerngruppe, Thema und Umfang passende reale
@@ -212,8 +211,14 @@ Reihenfolgevertrag.
    Schließe Dokumentation, Definitionen und Test-Fixtures als Vergleichskurse
    aus. Decke mit den Aufgabenbeispielen jede zentrale geplante
    Aufgabenfamilie ab; lies insgesamt mindestens drei reale Aufgaben.
+   Nutze `--examples single`, `--examples weekly` oder `--examples task`
+   mit `--compact --json` für die Vorauswahl. Ein vollständiger passender
+   Einzelkurs kann zugleich als Aufgabenbeispiel dienen. Lies ihn einmal.
 5. Lies die gepinnten lokalen Originalausschnitte aller ausgewählten Kurs- und
-   Aufgabenbeispiele. Vergleiche bei einem vollständigen Kurs insbesondere
+   Aufgabenbeispiele. Lies den Hauptkopf und die ganze zugehörige Seite, auch
+   Board, Werkzeugprofil, Flex-Geschwister und Bewertung. Suche zusätzlich
+   nach Makros und Aliasen. Ein fehlender nativer Quiztyp schließt ein
+   Aufgabenmakro nicht aus. Vergleiche bei einem vollständigen Kurs insbesondere
    Gliederung, Lernprogression, Aufgabendichte, Schwierigkeitsanstieg, Hinweise,
    Feedback und Umfang. Verwende die offizielle LiaScript-Dokumentation als
    maßgebliche Quelle für die Grundsyntax und Repo-Beispiele für
@@ -251,7 +256,12 @@ Reihenfolgevertrag.
    Fachtexts.
 7. Übernimm Syntax- und Metadatenmuster, aber erzeuge zur Anfrage passende neue
    Inhalte. Kopiere keine fremde Aufgabe unbesehen.
-8. Verwende für gewählte Aufgabenmakros das vollständige passende
+8. Prüfe je Interaktion native Quizform, vorhandene Templates und ihre
+   Kombinationen anhand von README und Originaleinsatz. Verwende eine passende
+   belegte Lösung. Vor einer Eigenentwicklung belege die fehlende Fähigkeit
+   und begrenze den Zusatz auf diese Lücke oder den expliziten Programmierauftrag.
+   Lies für Layout oder Geometrie die [Aufgabenblöcke](references/authoring-examples.md).
+   Verwende für gewählte Aufgabenmakros das vollständige passende
    Optionsprofil aus der Template-Referenz. Bei offenen Antworten gehören
    insbesondere Inhaltsabdeckung (`coverage`), Satzbau und Rechtschreibung
    von Anfang an zur Prüfung und werden bei geeignetem Lernziel ausdrücklich
@@ -269,11 +279,16 @@ Reihenfolgevertrag.
    verlässlich aufgelöst. Führe vor der Erzeugung
    `python scripts/template_inventory.py --check` aus. Verwende für jedes
    gewählte Template die dort bestätigte aktuelle Revision und lies dessen
-   commit-gepinnte README; bei einem als veraltet gemeldeten Reviewstand darfst
+   commit-gepinnte README in den relevanten Abschnitten zu Definition,
+   Optionen, Abhängigkeiten und Einschränkungen. Prüfe bei Zeichnungen die
+   Erreichbarkeit von Ziel, Toleranz und Werkzeugen auch auf kleinen Flächen.
+   Beim selben geprüften Stand genügen ein Inventarlauf und je API ein
+   Quellenabgleich pro Arbeitsgang. Bei veraltetem Reviewstand darfst du
    die zusammenfassende Referenz nicht als aktuelle API ausgeben.
 9. Stelle die Frage als normalen Absatz unmittelbar vor das Quiz. Verwende
    Überschriften nur für echte Seiten oder Abschnitte; strukturiere kleine
-   Teilaufgaben mit Absätzen, Listen oder fett gesetzten Teilkennzeichnungen
+   Teilaufgaben standardmäßig mit `**$a)\;\;$**`, `**$b)\;\;$**` und bei
+   parallelen kurzen Eingaben bevorzugt mit DynFlex. Bewahre Vorlagenvarianten
    und verkette keine Überschriftenmarker. Wende dafür den vollständigen
    Überschriftenvertrag aus
    [authoring-contract.md](references/authoring-contract.md) an. Prüfe außerdem
@@ -303,18 +318,28 @@ Reihenfolgevertrag.
    damit Aufgabentext, Antwortfeld, Validator, Rechenweg und Antwortsatz ab.
    `@Algebrite.check` und `@Algebrite.check_expression` erhalten bei
    Einheitenwerten `units=1`; komplexe Sollterme mit Klammern stehen in
-   Backticks. Jede neue bewertbare Aufgabe mit `@ADetails` erhält im selben
-   Quizblock den Hint `[[?]] @Explain` und ein nachgewiesenes Explain-Thema.
+   Backticks. Prüfe vor dem Entwurf die verlinkten Themen mit
+   `python scripts/explain_catalog.py` oder direkt in der gepinnten `Explain.md`.
+   Je Bewertung gelten echte Fachtags und `[[?]] @Explain`. Nur bei belegter
+   Kataloglücke gilt die [Ausnahme](references/authoring-contract.md#explain-verbindlich-anbinden)
+   mit Fachhinweis, vollständiger Lösung und `<!-- explain-gap: Fach-Tag -->`
+   nach `@ADetails`. Keine Ausweichaufgabe und kein fachfremdes Tutorial.
 10. Wende den Leerzeilen-, Import-, Header-, Footer- und Aufgabenblockvertrag aus
    [authoring-contract.md](references/authoring-contract.md) zeilengleich an.
    Entferne alle Vorlagenplatzhalter vor der Ausgabe. Gib einen fehlenden Autor
    als offene Angabe an statt einen Namen zu erfinden. Speichere den Entwurf und
    führe `python scripts/validate_lia.py PFAD --profile PROFIL --strict` aus; bei
    bewahrtem `course`- oder `weekly`-Kursrahmen zusätzlich mit
-   `--reference-shell ALT.md`.
+   `--reference-shell ALT.md`. Prüfe den Sammlungskopf mit `--profile course --collection --strict`. Vergleiche Kopf, Layout, Interaktionen und Bewertung
+   je Teil gegen das prägende Original und korrigiere unbegründete Abweichungen.
+   `--language-only` ergänzt ausschließlich die reine Sprachkorrektur einer
+   unveränderten nativen Bestandsauswahl ohne Bewertung. Prüfe `review`-Befunde
+   von Hand und dokumentiere die Entscheidung je betroffenem Teil.
    Liefere weder Fehler noch ungeklärte Warnungen aus und nenne im Prüf-Witness
    Profil, Vorlage beziehungsweise Referenz, Template-Revisionen,
    Direktimporte, Explain-Abdeckung, Einheitenprüfung und Validator-Ergebnis.
+   Nenne das prägende Original mit Zeilen und Revision, wesentliche Abweichungen
+   und gegebenenfalls die belegte Funktionslücke einer Eigenlösung.
 11. Erzeuge einen neuen vollständigen Kurs zunächst als fachlich und didaktisch
     vollständigen, ungegamifizierten Basiskurs. Importiere `lia-loot` nicht,
     verwende keine `lia-loot`-Makros und baue auch keine andere neue
@@ -612,6 +637,7 @@ Aufgaben gezählt werden. Berichte Parserwarnungen und Abdeckung neben Zahlen.
 Verwende begrenzte Trefferpakete:
 
 ```text
+python scripts/search_knowledge.py search --examples single --macro ErzeugePunkt --operator ziehen --usage-context task-content --compact --json --limit 5
 python scripts/search_knowledge.py search Bruch --type task --operator berechnen --usage-context task-content --limit 6
 python scripts/search_knowledge.py search SpeechRecognition --type document --usage-context documentation --limit 5
 python scripts/search_knowledge.py search circleQuiz --type macro --limit 8
@@ -686,6 +712,8 @@ Validiere nach Änderungen:
 python scripts/test_parser.py
 python scripts/test_sync.py
 python scripts/test_validate_lia.py
+python scripts/test_authoring.py
+python scripts/test_authoring_audit.py
 python scripts/test_template_inventory.py
 python scripts/template_inventory.py --check
 python scripts/test_local_orientation_activation.py

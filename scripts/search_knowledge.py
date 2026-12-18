@@ -11,6 +11,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .authoring_macros import macro_aliases, macro_role
+else:
+    from authoring_macros import macro_aliases, macro_role
+
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
@@ -136,13 +141,19 @@ def hydrate(connection: sqlite3.Connection, item_type: str, item_id: str) -> dic
         result = dict(row)
         for key in ("operator_declared_json", "operator_detected_json", "operators_json", "quiz_types_json", "macros_json", "tags_json"):
             result[key.removesuffix("_json")] = parse_json(result.pop(key), [])
+        # Macro-generated quizzes have no authored native answer marker.
+        # Keep quiz_types unmodified and report only the calls written by the author.
+        result["macro_roles"] = {name: macro_role(name) for name in result["macros"]}
         return result
     if item_type == "quiz":
         row = connection.execute("SELECT * FROM quizzes WHERE quiz_id=?", (item_id,)).fetchone()
         return dict(row) if row else None
     if item_type == "macro":
         row = connection.execute("SELECT * FROM macros WHERE macro_id=?", (item_id,)).fetchone()
-        return dict(row) if row else None
+        if not row:
+            return None
+        role = macro_role(row["name"]) if row["usage_context"] == "task-content" else row["usage_context"]
+        return {**dict(row), "role": role}
     if item_type == "operator":
         operator_id = item_id.removeprefix("operator:")
         row = connection.execute(
@@ -160,8 +171,15 @@ def hydrate(connection: sqlite3.Connection, item_type: str, item_id: str) -> dic
     return None
 
 
-def provenance(connection: sqlite3.Connection, item_type: str, item_id: str) -> dict[str, Any] | None:
-    document = document_for_item(connection, item_type, item_id)
+def compact_details(details: dict[str, Any]) -> dict[str, Any]:
+    fields = ('context', 'local_relpath', 'start_line', 'end_line', 'name', 'role', 'usage_context',
+              'operator_detected', 'operator_declared', 'macro_roles', 'quiz_types', 'quiz_type')
+    return {key: details[key] for key in fields if key in details}
+
+
+def provenance(connection: sqlite3.Connection, item_type: str, item_id: str, *, document=None) -> dict[str, Any] | None:
+    if document is None:
+        document = document_for_item(connection, item_type, item_id)
     if not document:
         return None
     source = connection.execute("SELECT * FROM sources WHERE source_id=?", (document["source_id"],)).fetchone()
@@ -181,6 +199,18 @@ def provenance(connection: sqlite3.Connection, item_type: str, item_id: str) -> 
     }
 
 
+def macro_context(connection, hit):
+    """Do not borrow the operator from an adjacent task on a weekly page."""
+    row = connection.execute(
+        "SELECT operator_detected_json,operator_declared_json,quiz_types_json FROM tasks "
+        "WHERE document_id=? AND ? BETWEEN start_line AND end_line ORDER BY end_line-start_line LIMIT 1",
+        (hit["document_id"], hit["start_line"]),
+    ).fetchone()
+    if not row:
+        return hit
+    return {**hit, **{name.removesuffix("_json"): parse_json(row[name], []) for name in row.keys()}}
+
+
 def passes_structured_filters(details: dict[str, Any] | None, args: argparse.Namespace) -> bool:
     if not details:
         return False
@@ -193,7 +223,10 @@ def passes_structured_filters(details: dict[str, Any] | None, args: argparse.Nam
         if args.operator.casefold() not in {str(value).casefold() for value in values}:
             return False
     if args.quiz_type:
-        values = details.get("quiz_types", [])
+        values = list(details.get("quiz_types", []))
+        if (details.get("role") == "template_quiz"
+                or "template_quiz" in details.get("macro_roles", {}).values()):
+            values.append("template_quiz")
         if details.get("quiz_type"):
             values.append(details["quiz_type"])
         if args.quiz_type.casefold() not in {str(value).casefold() for value in values}:
@@ -202,7 +235,9 @@ def passes_structured_filters(details: dict[str, Any] | None, args: argparse.Nam
 
 
 def search_rows(connection: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
-    types = args.type or sorted(VALID_TYPES)
+    macro = getattr(args, "macro", None)
+    examples = getattr(args, "examples", None)
+    types = args.type or (["macro"] if macro else ["task"] if examples else sorted(VALID_TYPES))
     for item_type in types:
         if item_type not in VALID_TYPES:
             raise ValueError(f"Unknown item type: {item_type}")
@@ -226,6 +261,25 @@ def search_rows(connection: sqlite3.Connection, args: argparse.Namespace) -> lis
             where.append("(title LIKE ? OR body LIKE ? OR metadata LIKE ?)")
             like = f"%{args.query}%"
             parameters.extend([like, like, like])
+    if macro:
+        names = macro_aliases(macro)
+        marks = ",".join("?" for _ in names)
+        where.append(f"item_id IN (SELECT macro_id FROM macros WHERE name IN ({marks}))")
+        parameters.extend(names)
+    if examples:
+        sources = {"single": "ghrepo:mint-the-gap/aufgabensammlung",
+                   "weekly": "ghrepo:mint-the-gap/wochenaufgabe"}
+        if examples in sources:
+            where.append("source_id=?")
+            parameters.append(sources[examples])
+        else:
+            where.append("source_id IN (?,?)")
+            parameters.extend(sources.values())
+    if types == ["task"] and (args.quiz_type or "").casefold() == "template_quiz":
+        # Before v4 the stored task type could be "hint" even for a quiz macro.
+        version = connection.execute("SELECT value FROM meta WHERE key='parser_version'").fetchone()
+        if version and version[0] == "4":
+            where.append("item_id IN (SELECT task_id FROM tasks WHERE task_type IN ('template_quiz','mixed'))")
     placeholders = ",".join("?" for _ in types)
     where.append(f"item_type IN ({placeholders})")
     parameters.extend(types)
@@ -235,12 +289,80 @@ def search_rows(connection: sqlite3.Connection, args: argparse.Namespace) -> lis
     if args.path:
         where.append("path LIKE ?")
         parameters.append(f"%{args.path}%")
+    if (getattr(args, "compact", False) and examples and not args.query and types == ["task"]):
+        # Skip the full-text mirror (all documents, quiz and macro bodies)
+        # when only the task list and original locations are requested.
+        table = """(
+            SELECT t.task_id item_id, 'task' item_type, d.source_id, d.path,
+                   COALESCE(NULLIF(t.heading,''),d.title) title, t.prompt body
+            FROM tasks t JOIN documents d ON d.document_id=t.document_id
+        )"""
     sql = (
         f"SELECT item_id,item_type,source_id,path,title,{snippet},{score} FROM {table} "
         f"WHERE {' AND '.join(where)} ORDER BY score,item_type,title LIMIT ?"
     )
     parameters.append(min(max(args.limit * 20, 100), 2000))
     return list(connection.execute(sql, parameters))
+
+
+def example_context(document, line: int, mode: str) -> tuple[int, int, str] | None:
+    """Return original page boundaries, not the parser's imperative-to-imperative slice."""
+    if document is None:
+        return None
+    path = document["path"]
+    if document["usage_context"] != "task-content" or document["document_kind"] != "liascript":
+        return None
+    if "contains_dynamic_random_generation" in document["parse_warnings_json"]:
+        return None
+    source = document["source_id"]
+    single = source == "ghrepo:mint-the-gap/aufgabensammlung" and re.fullmatch(
+        r"(?:[^/]+/)+Aufgabe_(?!9999)\d{4}\.md", path)
+    weekly = source == "ghrepo:mint-the-gap/wochenaufgabe" and re.fullmatch(
+        r"(\d+)/[^/]+/Lia\1_\d+\.md", path)
+    if not (single or weekly) or (mode == "single" and not single) or (mode == "weekly" and not weekly):
+        return None
+    if re.search(r"(?i)(?:^|/)(?:test|dummy|fixture|repetitorium|demo|import|docs)", path):
+        return None
+    lines = document["text"].splitlines()
+    pages = [(i, s) for i, s in enumerate(lines, 1) if re.match(r"^#{1,2}\s+", s)]
+    if not pages or single and len(pages) != 1:
+        return None
+    stations = [(i, s) for i, s in pages if re.match(r"^##\s+Aufgabe\s+\d+\b", s)]
+
+    def usable(start: int) -> bool:
+        stop = next((i - 1 for i, _ in pages if i > start), len(lines))
+        page = "\n".join(lines[start:stop])
+        page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
+        return bool(page.strip()) and not re.search(
+            r"(?i)\b(?:aufgabenplatzhalter|platzhalter|TODO|TBD)\b|\{\{[^{}]+\}\}", lines[start - 1] + "\n" + page)
+
+    if weekly and mode == "weekly":
+        if not stations or not all(usable(i) for i, _ in stations):
+            return None
+        if not any(s.startswith("## ") and "Selbsteinschätzung" in s for _, s in pages):
+            return None
+        footer = next((i for i, s in pages if s.strip() == "# Abgabe"), None)
+        if not footer:
+            return None
+        tail = re.sub(r"<!--.*?-->", "", "\n".join(lines[footer:]), flags=re.S)
+        if not re.search(r"@Abgabe\b.*@Auswertung\b", tail, re.S):
+            return None
+    if not line:
+        line = stations[0][0] if stations else pages[0][0]
+    start, title = next(((i, s) for i, s in reversed(pages) if i <= line), (0, ""))
+    if not start or not usable(start) or (weekly and (start, title) not in stations):
+        return None
+    end = next((i - 1 for i, _ in pages if i > line), len(lines))
+    return start, end, title
+
+
+def example_key(title: str, details: dict[str, Any]) -> str:
+    """Collapse number variants of the same station and interaction."""
+    title = re.sub(r"\d+|\b[ivx]+\b", "", title.casefold())
+    title = re.sub(r"\W+", " ", title).strip()
+    roles = details.get("macro_roles", {})
+    quizzes = sorted({macro_aliases(name)[0] for name, role in roles.items() if role == "template_quiz"})
+    return repr((title, quizzes, details.get("quiz_types", [])))
 
 
 def command_search(args: argparse.Namespace) -> int:
@@ -257,10 +379,38 @@ def command_search(args: argparse.Namespace) -> int:
             print(f"Search error: {exc}", file=sys.stderr)
             return 1
         results: list[dict[str, Any]] = []
+        seen_paths, seen_series = set(), set()
+        documents = {}
         for row in candidates:
+            path_key = (row["source_id"], row["path"])
+            if args.examples and path_key in seen_paths:
+                continue
             details = hydrate(connection, row["item_type"], row["item_id"])
+            if details and row["item_type"] == "macro" and (args.operator or (
+                    args.quiz_type and args.quiz_type.casefold() != "template_quiz")):
+                details = macro_context(connection, details)
             if not passes_structured_filters(details, args):
                 continue
+            document = None
+            if args.examples:
+                if details.get("usage_context") != "task-content":
+                    continue
+                if path_key not in documents:
+                    if len(documents) >= 16:
+                        documents.pop(next(iter(documents)))
+                    documents[path_key] = document_for_item(connection, row["item_type"], row["item_id"])
+                document = documents[path_key]
+                context = example_context(document, details.get("start_line", 0), args.examples)
+                if not context:
+                    continue
+                start, end, title = context
+                series = example_key(title, details)
+                if series in seen_series:
+                    continue
+                seen_paths.add(path_key)
+                seen_series.add(series)
+                details["context"] = {"start_line": start, "end_line": end, "heading": title,
+                                      "local_relpath": document["local_relpath"]}
             item = {
                 "item_id": row["item_id"],
                 "item_type": row["item_type"],
@@ -268,9 +418,11 @@ def command_search(args: argparse.Namespace) -> int:
                 "path": row["path"],
                 "title": row["title"],
                 "snippet": re.sub(r"\s+", " ", row["snippet"] or "").strip(),
-                "details": details,
-                "provenance": provenance(connection, row["item_type"], row["item_id"]),
+                "details": compact_details(details) if args.compact else details,
+                "provenance": provenance(connection, row["item_type"], row["item_id"], document=document),
             }
+            if args.compact:
+                item["snippet"] = item["snippet"][:160]
             results.append(item)
             if len(results) >= args.limit:
                 break
@@ -287,6 +439,9 @@ def command_search(args: argparse.Namespace) -> int:
         details = result["details"] or {}
         if details.get("start_line"):
             lines = f":{details['start_line']}-{details.get('end_line', details['start_line'])}"
+        if details.get("context"):
+            context = details["context"]
+            lines += f"  [Original {context['start_line']}–{context['end_line']}]"
         header = f"{number}. [{result['item_type']}] {result['title']}"
         location = f"   {result.get('source_id') or '-'}  {result.get('path') or '-'}{lines}"
         snippet = f"   {result['snippet']}"
@@ -343,12 +498,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     search.add_argument("--type", action="append", choices=sorted(VALID_TYPES))
     search.add_argument("--source")
     search.add_argument("--path")
+    search.add_argument("--examples", choices=("single", "weekly", "task"),
+                        help="Select distinct public authoring examples with original page bounds")
+    search.add_argument("--macro", help="Find a public macro call including supported aliases (type macro)")
     search.add_argument("--operator")
     search.add_argument("--quiz-type")
     search.add_argument("--usage-context", action="append")
     search.add_argument("--literal", action="store_true")
     search.add_argument("--limit", type=int, default=8)
     search.add_argument("--max-chars", type=int, default=12000)
+    search.add_argument("--compact", action="store_true", help="Shortlist with locations, roles and provenance")
     search.add_argument("--json", action="store_true")
     search.set_defaults(func=command_search)
 
@@ -356,7 +515,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     show.add_argument("item_id")
     show.add_argument("--type", choices=sorted(VALID_TYPES))
     show.set_defaults(func=command_show)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if getattr(args, "macro", None) and args.type not in (None, ["macro"]):
+        parser.error("--macro requires --type macro or no explicit type")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -12,7 +12,10 @@ sie erst nachfordern zu müssen.
 `lia-board-mode` ist als importgesteuerte Basis das einzige Template, das jeder
 neue vollständige `course`- und `weekly`-Kurs direkt importiert. Beim Profil
 `weekly` kommen `lia-freeze-v2` und danach `lia-mathpath` als feste
-Profilimporte hinzu. Alle anderen Templates dieser Matrix bleiben vom
+Profilimporte hinzu. Bei neuen Einzelaufgaben gilt der
+[Sammlungskopf](../assets/schullia-collection-template.md) einschließlich
+der Ausnahmen im [Ausgabevertrag](authoring-contract.md#profil--und-funktionsimportvertrag).
+Alle übrigen Ergänzungen bleiben vom
 tatsächlichen Kursbedarf beziehungsweise von einer verwendeten Funktion
 abhängig; `lia-loot` bleibt nachgelagert.
 
@@ -36,6 +39,27 @@ Optionen: Ein statisches Koordinatenbild ist kein interaktives Quiz; ein
 Satzbaucheck passt zu ganzen Sätzen, nicht zu einer gesuchten Einzelzahl.
 Die nachgelagerte lia-loot-Route mit ihrem Klärungsgate bleibt separat.
 
+## Wiederverwendung je Interaktion
+
+Vergleiche native Eingabe, öffentliches Makro und Kombinationen am realen
+Einsatz. Entscheide nach erwarteter Leistung, Rückmeldung und Bedienbarkeit.
+Suche vor einer Sonderlösung anhand der Tätigkeit sowie deutscher und
+englischer Makronamen. Prüfe zu jedem Kandidaten die gepinnte README,
+zulässige Optionen, vorhandene Auswertung und Wiederholung. Ein
+Index- oder Quiztyp-Fehltreffer belegt keine fehlende Funktion.
+
+- Zahlenwert mit Handschrift → Eingabe und `@canvas`, für Gleichwertigkeit
+  Algebrite, für unterstützte Rechenwege `@BerechneOCR`.
+- Korrekturen → Orthography, Textstellen → Marker, inhaltliche Begründungen
+  → vollständig konfigurierte LLM-Bewertung, soweit fachlich passend.
+- Kurze parallele Teile → DynFlex. Geometrie, Funktionen und Konstruktionen
+  → [Coordinate-Beispiele](authoring-examples.md). Eine bestehende
+  Makrolösung hat Vorrang vor eigenen JS-, SVG-, CSS- oder JSXGraph-Nachbauten.
+
+Gib bei einer notwendigen Ausnahme die konkrete unerfüllte Anforderung,
+geprüfte README-Stelle und kleinste Ergänzung an. Ein ausdrücklich gewünschter
+Programmierauftrag bleibt zulässig.
+
 ## Einsatzmatrix aller geprüften Templates
 
 Stand: 24 Templates im synchronisierten Quellenumfang, einschließlich der fünf
@@ -48,14 +72,14 @@ verfügbaren LiaTemplates. Revisionen und README-Prüfsummen stehen im
 |---|---|---|
 | Offene Antworten erklären, begründen, vergleichen | `lia-llm`: `@LLMQuiz`, Kriterien/Coverage, Inhalt, Rechtschreibung, Satzbau, Feedback, Lösung, Engine und Denkbudget | [Sprache](template-language.md) |
 | Wörter korrigieren, Texte überarbeiten, Diktat | `lia-orthography`: Wort-/Textvarianten, Hilfen und native Quizoptionen; Groß-/Kleinschreibungsgrenze beachten | [Sprache](template-language.md) |
-| Wörter, Sätze, Begriffe und Ergebnisse zuordnen | `lia-kachel`: native Drop-Ziele, Kachelbeschriftung/Antwort, `@Kachelfolge`; Reihenfolge ausdrücklich prüfen | [Sprache](template-language.md) |
+| Wörter, Sätze, Begriffe und Ergebnisse zuordnen | `lia-kachel`: native Drop-Ziele, Kachelbeschriftung/Antwort, `@Kachelfolge`, gruppenweise `@KachelgruppeN` mit `@KachelgruppenCheck`, Reihenfolge ausdrücklich prüfen | [Sprache](template-language.md) |
 | Textstellen untersuchen, Kategorien markieren | `lia-marker`: globaler Marker, `@TextmarkerQuiz`, alle sechs Farben, beliebige Farbe, Demonstrationsmarkierung, Lösung und native Gates | [Sprache](template-language.md) |
 | Aussprache, Vorlesen, gesprochene Antworten | `Speech-Recognition-Quiz`: `@SpeechRecognition`, Sprache, Sollphrase und Transkriptfeedback | [Sprache](template-language.md) |
 | Handschrift, Rechenwege, Skizzen und OCR | `lia-canvas-ocr`: Zeichenflächen, OCR, Rechenwegprüfung und Zeilenrückmeldung | [Mathematik](template-math.md) |
 | Koordinaten, Punkte, Formen, Konstruktionen | `lia-coordinate`: System, Zeichenwerkzeuge, Quizvarianten, Toleranzen, Feedback und kombinierte Prüfungen | [Mathematik](template-math.md) |
 | Gleichstrom-Schaltpläne zeichnen, ergänzen und prüfen | `lia-electro`: Editor, Komponenten- und Kabelmakros, Exportprofil und Ergänzungsquiz; direkter JSXGraph- und Coordinate-Import erforderlich | [Elektrotechnik](template-electro.md) |
 | Brüche, Flächenanteile, Strichlisten | `lia-Mathe`: Kreis-/Rechteckquiz, Anzeigevarianten, `@Strichliste` und `@liaQuizC` | [Mathematik](template-math.md) |
-| Erklärungen und Begriffsunterstützung | `lia-mathpath`: Explain-Themen, Glossar, Tooltips und Kontext aus `@ADetails` | [Mathematik](template-math.md) |
+| Erklärungen und Begriffsunterstützung | `lia-mathpath`: Explain-Themen, Glossar, Tooltips und `@Lernpfad` mit Kontext aus `@ADetails` | [Mathematik](template-math.md) |
 | Flächen legen, Polyominos, Hundertertafel | `lia-pentominos`: freie Darstellung und Quiz, Steintypen, Zahlen und Transformationen | [Mathematik](template-math.md) |
 | Symbolische Mathematik und gleichwertige Terme | `Algebrite`: CAS-Auswertung, Gleichwertigkeitsprüfung, Toleranzen, Intervalle und Gleichungen | [Mathematik](template-math.md) |
 | Dynamische Geometrie und mathematische Visualisierung | `JSXGraph`: `@JSX.*`, Board-Konfiguration und Einbettung | [Mathematik](template-math.md) |
@@ -80,6 +104,14 @@ gesetztem `coverage`, `solution=1`, `feedback=1`, `assessmentengine=quality`,
 `maxthinkingtime` und `maxthinkingtokens` passend zur Lerngruppe. Die
 ausführliche geprüfte Syntax und ein vollständiges Beispiel stehen in
 [template-language.md](template-language.md). Kopiere nicht bloß `@LLMQuiz`.
+
+Prüfe bei einer offenen Begründung vor der Übergabe einen zweiten korrekten
+Lösungsweg und eine plausible, aber unvollständige Antwort an den Kriterien.
+Eine gültige Alternative darf an keinem unbeauftragten Zwischenschritt
+scheitern. Formuliere Kriterien wegneutral oder grenze einen ausdrücklich
+gewünschten Lösungsweg schon im Auftrag ein. Dokumentiere die Gegenprobe.
+Das ist eine fachliche Prüfung. Eine tatsächliche Modellantwort darf nur
+nach einem ausgeführten Lauf behauptet werden.
 
 Lege unabhängige Inhaltskriterien an, damit Coverage tatsächlich einzelne
 geforderte Aspekte abdeckt. Setze die Musterlösung hinter

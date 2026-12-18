@@ -1,5 +1,20 @@
 # Kurs-, Layout-, Abgabe- und Fachmedien-Templates
 
+## API-Abgleich vom 18. Dezember 2026
+
+Die folgenden Belege aktualisieren die betroffenen Familien. Bei abweichenden
+älteren Beispielen haben diese Regeln und die verlinkte Original-README Vorrang.
+Die bisherigen Tabellen und Zeilenangaben weiter unten dokumentieren ihren
+damaligen Stand. Verwende für die aktuelle Lektüre die hier verlinkte Revision
+und den Prüfkatalog. Prüfung statisch, ohne Browserausführung.
+
+- [ABCjs, Z. 23–165](https://github.com/LiaTemplates/ABCjs/blob/72495098ab9588d5d8a2943d6c54306772d801b2/README.md#L23-L165) — `@ABCJS.renderWith` trägt Wiedergabeoptionen am Block. Für eingebettete Noten oder reine Wiedergabe `@ABCJS.inline`, `@ABCJS.inlineWith` bzw. `@ABCJS.play` prüfen.
+- [lia-annotation, Z. 11–104](https://github.com/MINT-the-GAP/lia-annotation/blob/954849a46760919fe8c77836b7ef3dadb9aca32d/README.md#L11-L104) — Zeichenleiste beim Import, OCR-Schaltfläche bei vorhandenem Anbieter. Skizze zu DGS ist experimentell. Im Sammlungskopf stehen Canvas, JSXGraph und Coordinate davor.
+- [lia-board-mode, Z. 11–127](https://github.com/MINT-the-GAP/lia-board-mode/blob/ed0a14283b146a62cbba9eb64eba4293f0ef1b4c/README.md#L11-L127) — Schrift- und Ansichtsbedienung bereits durch Import. `data-lia-only` schränkt Inhalte auf den Modus ein. `@autoscrolling` ist optional und wird nicht vorsorglich aktiviert.
+- [lia-DynFlex, Z. 190–203](https://github.com/MINT-the-GAP/lia-DynFlex/blob/c04f1334191b624819080452cd11d84a4d256c75/README.md#L190-L203) — `data-columns` legt die Anfangsspalten fest. Individuelle Startbreite hat Vorrang vor `data-widths`, dann `data-basis`, dann Spaltenzahl. Bei höchstens 420 px Viewport oder 599 px Container den mobilen Umbruch beachten (Z. 534–546).
+- [lia-freeze-v2, Z. 132–296](https://github.com/MINT-the-GAP/lia-freeze-v2/blob/9275d850d7287185625d5995f350097791e4397d/README.md#L132-L296) — `@ADetails` mit BE und Tags an die jeweilige Bewertung binden. `@Auswertung(F12;Tab;Time)` bleibt der Wochenabschluss. `Send` verändert das Prüfverhalten und ist kein stiller Zusatz.
+- [lia-globalquiz, Z. 131–429](https://github.com/MINT-the-GAP/lia-globalquiz/blob/962c36d3f1d720202eb97a51e344c524612a5613/README.md#L131-L429) — Lokale Kommentare überschreiben `@global`, `@globalforced` hat Vorrang. `@TasteNeu(Pfeiltasten=sperren;lokal)` gilt lokal. `@TutorialQuizStart` und `@TutorialQuizEnd` begrenzen einen verpflichtenden Tutorialbereich.
+
 Diese Referenz erfasst die öffentlichen Makros und Optionsfamilien der unten genannten commit-gepinnten Templates. Bei Kurserstellung passende Familien von Anfang an mitdenken: konsistente Quizbedienung, Wiederholung, Abgabe, Tafelbedienung, flexible Darstellung und fachliche Medien. Einen reichhaltigen Entwurf anhand des Lernziels ausarbeiten; nicht erst auf Nachfrage die dokumentierten Varianten suchen. Unvereinbare Varianten sind konkrete Alternativen und werden nicht gleichzeitig aktiviert.
 
 Die Importform lautet `import: https://raw.githubusercontent.com/<Organisation>/<Repo>/<Revision>/README.md`. Die Tabelle nennt überprüfte Revisionen; `main` bezeichnet dagegen einen veränderlichen Stand. Die Original-READMEs wurden vollständig gelesen. Sie sind Dokumentation beziehungsweise Definitionen, keine realen Vergleichskurse. Bei einem neueren Korpus dessen README prüfen und Belege aktualisieren. Tatsächlich verwendete Templates direkt in den Kurskopf importieren; verschachtelte Demo-Imports ersetzen keine direkten Abhängigkeiten.
@@ -68,7 +83,10 @@ Für Übungskurse den Einzelreset bei passenden Quizfamilien von Anfang an vorse
 
 Bei Coordinate stellt der Reset auch Boardausschnitt, Größe, Makroobjekte, DGS-Konstruktionen, Schar- und Reglerwerte sowie Register wieder her. Pro Abschnitt darf nur **ein zurücksetzbares Coordinate-Quiz dieselbe Board-ID** verwenden. Drop-/Kachelquizze und andere Quiztypen benötigen im unveränderten LiaScript-Core getrennte `##`-Abschnitte für verlässlichen Einzelreset. Der in der README genannte Core-Patch ist nicht im Template-Bundle enthalten.
 
-Die eigenen Rekonstruktionsnamen brauchen das Präfix `Resetter`; `@Rekonstruktion` / `@Reconstruction` gehören zu lia-coordinate. Der alte Resetter-Tag `1.0.0` enthält noch kollidierende Namen; für diese API den oben geprüften Commit verwenden. Kachel und Coordinate jeweils aus genau **einer** Variante importieren, nicht gleichzeitig aus `main` und `Proposal`. Die README beschreibt Geometriequizze auf `Proposal`; vor Branchwahl den tatsächlich gepinnten Coordinate-Stand anhand seiner eigenen Referenz prüfen. Benötigte Fachtemplates und JSXGraph direkt importieren. Interne Makros mit abschließendem `_` nicht von Hand aufrufen.
+Die eigenen Rekonstruktionsnamen brauchen das Präfix `Resetter`; `@Rekonstruktion` / `@Reconstruction` gehören zu lia-coordinate. Für den Einzelreset bei Rekonstruktionen ist nur die Kombination des eigenen
+Makros mit `@resetter` belegt (README Z. 128–139, 250, 619–633). Das gilt
+auch bei deutschen und englischen Optionsvarianten von Coordinate. Verwende
+diese ohne Resetter-Zusatz. Der alte Resetter-Tag `1.0.0` enthält noch kollidierende Namen; für diese API den oben geprüften Commit verwenden. Kachel und Coordinate jeweils aus genau **einer** Variante importieren, nicht gleichzeitig aus `main` und `Proposal`. Die README beschreibt Geometriequizze auf `Proposal`; vor Branchwahl den tatsächlich gepinnten Coordinate-Stand anhand seiner eigenen Referenz prüfen. Benötigte Fachtemplates und JSXGraph direkt importieren. Interne Makros mit abschließendem `_` nicht von Hand aufrufen.
 
 Belege: MINT-the-GAP/lia-resetter, [README.md, Zeilen 21–104](https://github.com/MINT-the-GAP/lia-resetter/blob/15cd02359cccd42aa8e48c232332be9c076115ce/README.md#L21-L104) (Definitionen), [Zeilen 126–253](https://github.com/MINT-the-GAP/lia-resetter/blob/15cd02359cccd42aa8e48c232332be9c076115ce/README.md#L126-L253) (Migration, Importe, Grenzen), [Zeilen 539–558](https://github.com/MINT-the-GAP/lia-resetter/blob/15cd02359cccd42aa8e48c232332be9c076115ce/README.md#L539-L558) (Rekonstruktion) und [Zeilen 610–634](https://github.com/MINT-the-GAP/lia-resetter/blob/15cd02359cccd42aa8e48c232332be9c076115ce/README.md#L610-L634) (Platzierung).
 

@@ -3,8 +3,8 @@
   "source": {
     "source_id": "ghrepo:mint-the-gap/lia-loot",
     "path": "README.md",
-    "reviewed_revision": "5e5255cfa94c494fee1fd67b1b66f77baaad918c",
-    "readme_sha256": "b1589f8fd07a76e2b1e3fb4828b3cb0374fb93af33a6396eb389529944202e6a",
+    "reviewed_revision": "3af254347127f6e63642bf756e0477afd8955952",
+    "readme_sha256": "43d4520dbea447836f56198365498776eea20d335b6837b185e07351705cf5a7",
     "usage_context": "task-content"
   },
   "emission_policy": {
@@ -361,6 +361,11 @@
       "one_purchase_per_concrete_offer_and_tab": true,
       "requires_resources_for_prices": true
     },
+    "HighscoreInfo": {
+      "syntax": "@HighscoreInfo([collectible_options...])",
+      "option_group": "singleton_finder",
+      "singleton_kind": "highscore-info"
+    },
     "Atlaskarte": {
       "syntax": "@Atlaskarte([collectible_options...])",
       "option_group": "singleton_finder",
@@ -527,6 +532,7 @@
     "Taschenlampe",
     "Shop",
     "Atlaskarte",
+    "HighscoreInfo",
     "Perk",
     "Axt",
     "Schaufel",
@@ -602,7 +608,7 @@
       "all_matching_pieces_must_precede_gate": true
     },
     "singleton_finder": {
-      "applies_to": ["Lupe", "Taschenlampe", "Atlaskarte", "Axt", "Schaufel", "Giesskanne"],
+      "applies_to": ["Lupe", "Taschenlampe", "Atlaskarte", "HighscoreInfo", "Axt", "Schaufel", "Giesskanne"],
       "shared_collectible_options": true,
       "item_concealment": "zero_or_one",
       "direct_layers": "zero_or_more_ordered",
@@ -620,6 +626,7 @@
     },
     "perk": {
       "first_argument": "documented_perk_id",
+      "highscorewert_requires_board_for_display": true,
       "shared_collectible_options": true,
       "percentage_range": [1, 500],
       "percentage_perks_stack": true
@@ -667,6 +674,14 @@
       "spawn_persists_in_current_tab": true
     }
   },
+  "starting_inventory": {
+    "option": "startinventar",
+    "aliases": ["start", "von-anfang-an"],
+    "applies_to": ["HighscoreInfo", "Atlaskarte", "Lupe", "Taschenlampe", "Schaufel", "Giesskanne", "Axt", "Katze", "Schluessel", "Puzzleteil", "Perk"],
+    "standalone_only": true,
+    "excludes_pickup_conditions_and_layers": true,
+    "initial_ownership_without_pickup": true
+  },
   "shared_collectible_options": {
     "applies_to": [
       "Schatztruhe",
@@ -679,6 +694,7 @@
       "Lupe",
       "Taschenlampe",
       "Atlaskarte",
+      "HighscoreInfo",
       "Perk",
       "Axt",
       "Katze",
