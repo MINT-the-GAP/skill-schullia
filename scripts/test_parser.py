@@ -155,6 +155,65 @@ def test_only_the_fence_decorator_is_an_authored_call() -> None:
     assert parser.extract_quizzes(live, "test", "task-content") == []
 
 
+def test_spreadsheet_quiz_fences_and_card_stacks() -> None:
+    text = """# Lernformen
+**Trage** die Folge in benachbarte Zellen ein.
+
+```json @spreadsheet.quiz
+{"sequence":[3,6,12],"note":"[[!]]"}
+```
+
+**Fülle** das Raster aus.
+
+```json @spreadsheet.quiz.table(raster)
+{"worksheets":[{"answers":{"B2":14}}]}
+```
+
+[[!]]
+@spreadsheet.quiz.check(raster)
+
+````markdown
+```json @spreadsheet.quiz
+{"sequence":[99]}
+```
+
+[[!]]
+````
+
+```` @BeginStapel(summen, Wiederholung)
+@BeginKarte(zahl)
+
+[[14]]
+
+```text
+[[999]]
+```
+
+@MitteKarte
+
+[(X)] Eine richtige Antwort
+
+@EndKarte
+
+@EndStapel
+````
+"""
+    live = parser.FENCE_RE.sub(parser.mask_code_block, text)
+    assert len(live) == len(text) and live.count('\n') == text.count('\n')
+    quizzes = parser.extract_quizzes(live, 'test', 'task-content')
+    assert [quiz['quiz_type'] for quiz in quizzes] == ['generic_script', 'text_input', 'single_choice']
+    macros = parser.extract_macros(live, 'test', 'task-content', 0)
+    spreadsheet_calls = [macro['name'] for macro in macros if macro['name'].startswith('spreadsheet')]
+    assert spreadsheet_calls == ['spreadsheet.quiz', 'spreadsheet.quiz.table', 'spreadsheet.quiz.check']
+    assert [parser.macro_role(name) for name in spreadsheet_calls] == ['template_quiz', 'display', 'other']
+    definitions, _ = parser.load_taxonomy(parser.DEFAULT_TAXONOMY)
+    tasks, _, _ = parser.extract_tasks(
+        live, 'test', parser.extract_headings(live), quizzes, macros,
+        definitions, [], [], 'task-content',
+    )
+    assert tasks[0]['task_type'] == 'template_quiz', tasks
+    assert tasks[1]['quiz_types'] == ['generic_script', 'single_choice', 'text_input'], tasks
+
 def main() -> int:
     test_header()
     test_codex_frontmatter_is_not_a_liascript_header()
@@ -162,6 +221,7 @@ def main() -> int:
     test_header_zone_is_not_live()
     test_hint_does_not_split_macro_quiz()
     test_only_the_fence_decorator_is_an_authored_call()
+    test_spreadsheet_quiz_fences_and_card_stacks()
     print("Parser tests passed")
     return 0
 

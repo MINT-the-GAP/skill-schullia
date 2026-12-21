@@ -1,6 +1,6 @@
 ---
 name: schullia-knowledge
-description: Synchronisiert, indexiert und durchsucht die öffentlichen Repositories von MINT-the-GAP, die offizielle LiaScript-Dokumentation sowie ausgewählte LiaTemplates-READMEs. Verwende diesen Skill, wenn ein KI-Agent SchulLia- oder LiaScript-Aufgaben oder Kurse erstellen, überarbeiten, erklären, vergleichen oder klassifizieren soll; LiaScript-Dokumentköpfe, Grundsyntax, Quizsyntax, Makros, Aufgabenarten, Metadaten, Fach- und Klassenstufenzuordnungen oder imperative Operatoren untersuchen soll; mit lia-loot abwechslungsreiche, erreichbare Gamification aus Ressourcen, Funden, Werkzeugen, Freigabeschichten, bedingten Bereichen, Schlüsseln, Schlössern, Puzzleteilen, Puzzletoren, Lupen, Portalen, Geheimfolien, Highscore oder Erfolgen planen soll; oder Template-Makros mit vollständigen Optionsprofilen einschließlich LLMQuiz, Coverage, Satzbau, Rechtschreibung, OCR, Koordinaten, Quizsteuerung, Musik und Simulation benötigt.
+description: Verwende diesen Skill zum Erstellen, Überarbeiten oder Prüfen von SchulLia- und LiaScript-Aufgaben, Quizzen, Übungen, Aufgabensammlungen und Wochenaufgaben. Gilt auch für kurze Aufträge wie „grafisch ableiten“, „Graph zeichnen“, „Rechenweg erfassen“ oder „Begründung bewerten“, wenn SchulLia oder LiaScript das Zielformat ist. Öffne vor dem Entwurf die kanonische SKILL.md, echte Aufgabenoriginale und die Template-READMEs. Deckt LiaScript-Syntax, Operatoren, Metadaten, LLMQuiz mit Coverage, Satzbau und Rechtschreibung, BerechneOCR, Koordinaten, Quizsteuerung, Musik, Simulation, lokale Orientierung und lia-loot-Gamification ab.
 ---
 
 # SchulLia Knowledge
@@ -8,6 +8,14 @@ description: Synchronisiert, indexiert und durchsucht die öffentlichen Reposito
 Arbeite mit dem lokalen, commit-gepinnten Korpus. Lade niemals den gesamten
 Korpus in den Kontext. Suche zuerst, lies danach wenige Originaldateien und
 belege Ergebnisse mit Quelle, Pfad und Revision.
+
+## Bei einer Autorenanfrage zuerst ausführen
+
+Öffne diese Datei vollständig, sobald SchulLia oder LiaScript das gewünschte
+Aufgabenformat ist. Das gilt auch für eine einzige kurze Übung, einen Teil
+in einem bestehenden Kurs und wenn kein Makro genannt wird. Lade als Nächstes
+die Autorenroute und ihre gerouteten Referenzen. Die Beschreibung im
+Skill-Verzeichnis oder ein Anbieter-Einstiegspunkt ist nur die Aktivierung.
 
 ## Arbeitsverzeichnis bestimmen
 
@@ -169,7 +177,12 @@ Reihenfolgevertrag.
    Auftrag zuerst Ziel, bewertete Handlung, Antwortform und Umfang. Ein kurzer
    Fachauftrag reicht. Wähle selbst eine typische, altersgerechte Staffelung
    aus den Originalen und benenne entscheidende Annahmen. Erfinde keine
-   weiteren Lernziele, um ein Makro einsetzen zu können.
+   weiteren Lernziele, um ein Makro einsetzen zu können. Lege die Lernhandlung
+   und das erwartete Ergebnis fest, bevor du nach einem Quizformat entscheidest.
+   Bei „grafisch ableiten“ erzeugen Lernende den Ableitungsgraphen selbst. Bei
+   einem erklärenden Auftrag verfassen sie eine eigene Erklärung. Eine
+   Auswahl oder einzelne abgelesene Werte können vorbereiten, ersetzen die
+   beauftragte Leistung aber nicht.
    Lade Referenzen im selben Arbeitsstand einmal und abschnittsweise.
    Wähle für vollständige Kurse im [Kurskompositionsprofil](references/course-composition-profiles.md)
    nach der Übersicht nur das passende Profil mit seinen Grenzen. Eine
@@ -254,8 +267,11 @@ Reihenfolgevertrag.
    Pythonzugriff, einem Nutzer-Opt-out, anderen Fächern, reinen Erklärungs- oder
    Klassifikationsanfragen und reiner Gamification eines eingefrorenen
    Fachtexts.
-7. Übernimm Syntax- und Metadatenmuster, aber erzeuge zur Anfrage passende neue
-   Inhalte. Kopiere keine fremde Aufgabe unbesehen.
+7. Übernimm aus dem prägenden Original die passende Aufgabenidee, Abfolge
+   der Lernhandlungen, Eingabe und Rückmeldung. Passe Gegenstand, Werte,
+   Lösung und Hilfen selbstständig an den Auftrag an. Vergleiche die Idee mit
+   mindestens zwei weiteren gelesenen Originalaufgaben. Nenne im Prüf-Witness,
+   welche konkrete Struktur in den neuen Entwurf eingeflossen ist.
 8. Prüfe je Interaktion native Quizform, vorhandene Templates und ihre
    Kombinationen anhand von README und Originaleinsatz. Verwende eine passende
    belegte Lösung. Vor einer Eigenentwicklung belege die fehlende Fähigkeit
@@ -285,6 +301,14 @@ Reihenfolgevertrag.
    Beim selben geprüften Stand genügen ein Inventarlauf und je API ein
    Quellenabgleich pro Arbeitsgang. Bei veraltetem Reviewstand darfst du
    die zusammenfassende Referenz nicht als aktuelle API ausgeben.
+   Halte vor dem Entwurf die Entscheidung je eigenständiger Lernhandlung und
+   ihre geprüften Original- und API-Belege im [Autorenplan](references/authoring-plan.md)
+   fest. Prüfe ihn mit `python scripts/validate_lia.py --authoring-plan PLAN.json`.
+   Wähle eine native Auswahl nur, wenn Auswählen tatsächlich die Lernhandlung
+   ist oder ausdrücklich gewünscht wird. Zeichnung, selbst formulierter Text
+   und handschriftlicher Rechenweg brauchen die jeweils passende Eingabe.
+   Für die reine Sprachkorrektur gilt weiterhin der Referenzvergleich. Im
+   URL-only-Fall wende die inhaltliche Planung mit lesbaren Quellen manuell an.
 9. Stelle die Frage als normalen Absatz unmittelbar vor das Quiz. Verwende
    Überschriften nur für echte Seiten oder Abschnitte; strukturiere kleine
    Teilaufgaben standardmäßig mit `**$a)\;\;$**`, `**$b)\;\;$**` und bei
@@ -328,7 +352,9 @@ Reihenfolgevertrag.
    [authoring-contract.md](references/authoring-contract.md) zeilengleich an.
    Entferne alle Vorlagenplatzhalter vor der Ausgabe. Gib einen fehlenden Autor
    als offene Angabe an statt einen Namen zu erfinden. Speichere den Entwurf und
-   führe `python scripts/validate_lia.py PFAD --profile PROFIL --strict` aus; bei
+   führe `python scripts/validate_lia.py PFAD --profile PROFIL --strict` aus.
+   Bei neuen oder fachlich geänderten Aufgaben ergänze `--authoring-plan PLAN.json`
+   mit den Entwurfszeilen jedes geplanten Teils. Bei
    bewahrtem `course`- oder `weekly`-Kursrahmen zusätzlich mit
    `--reference-shell ALT.md`. Prüfe den Sammlungskopf mit `--profile course --collection --strict`. Vergleiche Kopf, Layout, Interaktionen und Bewertung
    je Teil gegen das prägende Original und korrigiere unbegründete Abweichungen.
@@ -731,10 +757,12 @@ python scripts/validate_corpus.py --deep
 - Quellenumfang und Lizenzregeln: [sources.md](references/sources.md)
 - LiaScript-Grundlagen und Dokumentkopf:
   [liascript-basics.md](references/liascript-basics.md)
+- Quellenbelege, Lernhandlungen und Abgleich mit dem Entwurf:
+  [Autorenplan](references/authoring-plan.md)
 - Verbindliche Ausgabeprofile, Standardimporte, Leerzeilen, `@Explain`,
   Einheiten und Ausgabegate:
   [authoring-contract.md](references/authoring-contract.md)
-- Maschinenlesbarer LiaScript-/Template-Syntaxvertrag mit 24-Template-Matrix:
+- Maschinenlesbarer LiaScript-/Template-Syntaxvertrag mit 27-Template-Matrix:
   [syntax-contract.json](references/syntax-contract.json)
 - Nicht-gamifizierter Hausstil, Regelklassen und messbare Gestaltungsmerkmale:
   [authoring-style.md](references/authoring-style.md)

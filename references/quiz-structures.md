@@ -39,6 +39,17 @@ Templates auf nach Bedarf zu lesende Detailreferenzen:
   Bruchdarstellungen, Strichlisten, Rechenwege, Pentominos, Algebrite und JSXGraph.
 - [Kurs](template-course.md): DynFlex, Annotation, Board-Mode, Navigation,
   GlobalQuiz, Resetter, Timer, Freeze/Abgabe, ABCjs und AVR8js.
+- [Kartenstapel](template-course.md#lia-flashcards): native Text- und
+  Zahleneingaben, Einfach- und Mehrfachauswahl sowie mehrere Teilquizze
+  auf einer Karte. Algebrite ist als zusätzlicher Prüfer belegt.
+- [Taschenrechner](template-math.md#lia-calculator): Rechenhilfe am nativen
+  Antwortfeld. Die Prüfung gehört zur jeweiligen LiaScript-Eingabe.
+- [Lokale Tabellenquizze](template-math.md#spreadsheet-quizze-im-lokalen-stand):
+  SpreadSheet-Folgen und Prüfungen fester Zellbereiche. Die Kurzform
+  `@spreadsheet.quiz` erscheint als `template_quiz`-Makro. Bei der
+  Kombination aus `@spreadsheet.quiz.table(id)`, `[[!]]` und
+  `@spreadsheet.quiz.check(id)` ist das sichtbare `[[!]]` das native
+  `generic_script`-Quiz.
 - [Gamification](lia-loot.md): öffentliche lia-loot-Makros und ihr
   [Optionskatalog](lia-loot-options.json), nach der gesonderten Gamification-Route.
 

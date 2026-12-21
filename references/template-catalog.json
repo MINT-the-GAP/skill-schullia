@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_at": "2026-12-18",
+  "reviewed_at": "2026-12-20",
   "scope": "All synchronized MINT-the-GAP/lia-* repositories and configured template-reference sources; not the entire LiaTemplates organization.",
   "review_basis": "Static review of public README sections and imports against pinned snapshots. Current sections in the linked references supersede older examples. Browser behavior requires separate verification.",
   "templates": [
@@ -40,9 +40,16 @@
       "reference": "template-language.md"
     },
     {
+      "source_id": "ghfile:liatemplates/spreadsheet:README.md",
+      "repo": "SpreadSheet",
+      "reviewed_revision": "bb8bf1be566acc12b81e55bdea7f8b32cfba84ca",
+      "readme_sha256": "91496333fb796945fdd20ab600ee987b6c47bb0caa41f1c7c6b4ca5ae42df3c6",
+      "reference": "template-math.md"
+    },
+    {
       "source_id": "ghrepo:mint-the-gap/lia-annotation",
       "repo": "lia-annotation",
-      "reviewed_revision": "954849a46760919fe8c77836b7ef3dadb9aca32d",
+      "reviewed_revision": "baa6c1c82bf1ddcc5667aa2ace14796271b0f3b1",
       "readme_sha256": "c111ccf408f7c2d6107c7c1a8c6f5403b9929942a9794535024f7d9c783f3d18",
       "reference": "template-course.md"
     },
@@ -54,9 +61,16 @@
       "reference": "template-course.md"
     },
     {
+      "source_id": "ghrepo:mint-the-gap/lia-calculator",
+      "repo": "lia-calculator",
+      "reviewed_revision": "2d89ed4e25dcb4f2db2f3405680fa13002df58f4",
+      "readme_sha256": "39c4e672dedae45254e34f846765ff76fa534fc4475f4b3d1b1ecde657cb0ccc",
+      "reference": "template-math.md"
+    },
+    {
       "source_id": "ghrepo:mint-the-gap/lia-canvas-ocr",
       "repo": "lia-canvas-ocr",
-      "reviewed_revision": "8f71d133249273f186883fbc3c24c9082eab831e",
+      "reviewed_revision": "24703110f4d92c78de14a1ed4db25125158db5b0",
       "readme_sha256": "d183850cf274629fd797d7d255838c851d0f466c8b090beb228d2a60d13dab94",
       "reference": "template-math.md"
     },
@@ -80,6 +94,13 @@
       "reviewed_revision": "02937818345dd3bb139afa3df275401301199c1e",
       "readme_sha256": "d758253cb1987a71cf4e8f2dd7b422f61298914b5290fc9ac9e5bbaa5269237a",
       "reference": "template-electro.md"
+    },
+    {
+      "source_id": "ghrepo:mint-the-gap/lia-flashcards",
+      "repo": "lia-flashcards",
+      "reviewed_revision": "7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e",
+      "readme_sha256": "fd329174b8fd39e7b21b6e9e004d3dfcbac8589bb08f92beceb6f00e589da2fc",
+      "reference": "template-course.md"
     },
     {
       "source_id": "ghrepo:mint-the-gap/lia-freeze-v2",

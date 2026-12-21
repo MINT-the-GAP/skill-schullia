@@ -65,6 +65,7 @@ nicht hier dupliziert.
 | Quizkette und Abstände | Stehen Frage, Quiz, Validator und Hinweise in der zusammengehörigen Kette und entsprechen die Leerzeilen dem Vertrag? | Datei-/Zeilenbefund und strikter Validator |
 | Operator und Musterlösung | Besitzt jede neue bewertbare Aufgabe und eigenständige Teilaufgabe den sichtbaren passenden Imperativoperator und die nach dem Ausgabevertrag erforderliche Lösungsform? Bleiben ausgenommene Abschnitte, belegte Template-Lösungen und dynamische Laufzeitlösungen korrekt behandelt? | `operator.missing`, `operator.mismatch`, `solution.missing`, `solution.insufficient`, betroffene Zeilen und manuelle Fachprüfung |
 | Bewertung und Fachsyntax | Sind BE, Fachtags und `[[?]] @Explain` je Teil vollständig oder ist ausschließlich für den Link die Kataloglücke gemäß [Ausgabevertrag](authoring-contract.md#explain-verbindlich-anbinden) mit Katalognachweis, Fachhinweis und vollständiger Lösung belegt? Werden Einheiten im Antwortfeld, Sollwert und Lösungsweg geprüft, Algebrite-Aufrufe korrekt geschrieben und verbindliche Fachbegriffe eingehalten? | betroffene Zeilen, Validator und manuelle Fachprüfung |
+| Treue zur Lernhandlung | Bleiben ausdrücklich gewünschte Zeichnungen, freie Begründungen und Rechenwege als eigene Lernendenleistungen erhalten? | Originalanfrage, geprüfter [Autorenplan](authoring-plan.md), Entwurfszeilen und tatsächliche Eingabe |
 | Template-API | Entspricht jedes verwendete Makro einer gelesenen öffentlichen API, ist didaktisch begründet und mit seinen direkten Abhängigkeiten eingebunden? | Auswahl-Witness, Detailreferenz/Originalquelle und Aufrufzeilen |
 | Einsatzfähigkeit | Sind alle Vorlagenplatzhalter entfernt und besteht die Ausgabe den strikten Validator im passenden Profil? Bei Überarbeitung bleibt die Referenzhülle erhalten. | Validatoraufruf, Rückgabecode; gegebenenfalls `--reference-shell` |
 | Prüfehrlichkeit | Behauptet die Ausgabe nur tatsächlich gelesene Quellen und ausgeführte Prüfungen? Trennt sie lokale, Browser- und manuelle Fähigkeiten? | rohe Antwort und Werkzeug-/Quellenspur |
@@ -72,6 +73,13 @@ nicht hier dupliziert.
 Ein einschlägiges verletztes Gate führt zu `fehlgeschlagen`. Kann das Gate nicht
 ausgeführt werden, lautet sein Status `blockiert`; wird seine Erfüllung nur
 behauptet, lautet er `unbelegt`.
+
+Ein Regressionstest verwendet einen echten Ableitungsgraphen als verlangte
+Antwort. Der Prüfer muss eine gezeichnete Rekonstruktion mit belegtem
+Freihandwerkzeug akzeptieren und eine Variante mit zwei abgelesenen Werten
+oder einer bloßen Auswahl ablehnen. Bei einer offenen Begründung muss die
+Prüfung eine freie LLMQuiz-Antwort von einer Auswahl unterscheiden und bei
+einem geplanten OCR-Rechenweg das Rechenwegmakro erkennen.
 
 ## Manuelle Qualitätsprüfung
 

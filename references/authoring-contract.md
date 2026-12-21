@@ -418,6 +418,12 @@ Definitionsbereich, Rundung und Eindeutigkeit der Lösung.
 
 ## Ausgabegate
 
+Prüfe bei neu erstellten oder fachlich geänderten Aufgaben vor dem Entwurf den
+[Autorenplan](authoring-plan.md). Ergänze anschließend die Entwurfszeilen jedes
+geplanten Teils und hänge `--authoring-plan PLAN.json` an den passenden
+Validatoraufruf. Gleiche die dargestellte oder eingegebene Lernendenleistung
+auch fachlich mit dem ursprünglichen Arbeitsauftrag ab.
+
 Speichere den Entwurf in einer Datei und führe aus:
 
 ```text

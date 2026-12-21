@@ -1,6 +1,6 @@
 # Kurs-, Layout-, Abgabe- und Fachmedien-Templates
 
-## API-Abgleich vom 18. Dezember 2026
+## API-Abgleich vom 18. und 20. Dezember 2026
 
 Die folgenden Belege aktualisieren die betroffenen Familien. Bei abweichenden
 älteren Beispielen haben diese Regeln und die verlinkte Original-README Vorrang.
@@ -9,7 +9,7 @@ damaligen Stand. Verwende für die aktuelle Lektüre die hier verlinkte Revision
 und den Prüfkatalog. Prüfung statisch, ohne Browserausführung.
 
 - [ABCjs, Z. 23–165](https://github.com/LiaTemplates/ABCjs/blob/72495098ab9588d5d8a2943d6c54306772d801b2/README.md#L23-L165) — `@ABCJS.renderWith` trägt Wiedergabeoptionen am Block. Für eingebettete Noten oder reine Wiedergabe `@ABCJS.inline`, `@ABCJS.inlineWith` bzw. `@ABCJS.play` prüfen.
-- [lia-annotation, Z. 11–104](https://github.com/MINT-the-GAP/lia-annotation/blob/954849a46760919fe8c77836b7ef3dadb9aca32d/README.md#L11-L104) — Zeichenleiste beim Import, OCR-Schaltfläche bei vorhandenem Anbieter. Skizze zu DGS ist experimentell. Im Sammlungskopf stehen Canvas, JSXGraph und Coordinate davor.
+- [lia-annotation, Z. 11–104](https://github.com/MINT-the-GAP/lia-annotation/blob/baa6c1c82bf1ddcc5667aa2ace14796271b0f3b1/README.md#L11-L104) — Zeichenleiste beim Import, OCR-Schaltfläche bei vorhandenem Anbieter. Skizze zu DGS ist experimentell. Im Sammlungskopf stehen Canvas, JSXGraph und Coordinate davor. Neu erzeugte DGS-Boards starten mit 525 × 375 Pixeln. [Implementierung, Zeilen 27–30](https://github.com/MINT-the-GAP/lia-annotation/blob/baa6c1c82bf1ddcc5667aa2ace14796271b0f3b1/src/overlay.ts#L27-L30).
 - [lia-board-mode, Z. 11–127](https://github.com/MINT-the-GAP/lia-board-mode/blob/ed0a14283b146a62cbba9eb64eba4293f0ef1b4c/README.md#L11-L127) — Schrift- und Ansichtsbedienung bereits durch Import. `data-lia-only` schränkt Inhalte auf den Modus ein. `@autoscrolling` ist optional und wird nicht vorsorglich aktiviert.
 - [lia-DynFlex, Z. 190–203](https://github.com/MINT-the-GAP/lia-DynFlex/blob/c04f1334191b624819080452cd11d84a4d256c75/README.md#L190-L203) — `data-columns` legt die Anfangsspalten fest. Individuelle Startbreite hat Vorrang vor `data-widths`, dann `data-basis`, dann Spaltenzahl. Bei höchstens 420 px Viewport oder 599 px Container den mobilen Umbruch beachten (Z. 534–546).
 - [lia-freeze-v2, Z. 132–296](https://github.com/MINT-the-GAP/lia-freeze-v2/blob/9275d850d7287185625d5995f350097791e4397d/README.md#L132-L296) — `@ADetails` mit BE und Tags an die jeweilige Bewertung binden. `@Auswertung(F12;Tab;Time)` bleibt der Wochenabschluss. `Send` verändert das Prüfverhalten und ist kein stiller Zusatz.
@@ -233,3 +233,43 @@ Mehrere Experimente auf derselben Folie über eindeutige Container-IDs isolieren
 Für Informatik-/Technikkurse Serial-I/O, editierbaren Sketch, getrennte Headerdateien, zugeordnete Ein-/Ausgabeelemente, Sensor-Slider und Assembly als passende Ausbaustufen mitdenken. Der geprüfte README-Stand ist Version `0.4.0`. Die Kompilierung nutzt den externen Wokwi-Builddienst; keine uneingeschränkte Offlinefähigkeit behaupten. Häufige Bibliotheken werden automatisch angefordert, weitere stehen zeilenweise in einer Projektdatei `libraries.txt`. Verdrahtung und Attribute für das konkret eingesetzte Wokwi-Element in der aktuellen README prüfen; die große Komponentenliste ist keine Freigabe beliebiger Pin- oder Sensoroptionen.
 
 Belege: LiaTemplates/AVR8js, [README.md, Zeilen 1–35](https://github.com/LiaTemplates/AVR8js/blob/eb1d615e66eabb87f418551a59af4ec77925809c/README.md#L1-L35) (Version und Makrokopf), [Zeilen 219–393](https://github.com/LiaTemplates/AVR8js/blob/eb1d615e66eabb87f418551a59af4ec77925809c/README.md#L219-L393) (Sketch, Projekt, Bibliotheken und Assembly), [Zeilen 394–670](https://github.com/LiaTemplates/AVR8js/blob/eb1d615e66eabb87f418551a59af4ec77925809c/README.md#L394-L670) (Verdrahtung und Steuerung) und [Zeilen 672–1831](https://github.com/LiaTemplates/AVR8js/blob/eb1d615e66eabb87f418551a59af4ec77925809c/README.md#L672-L1831) (Komponentenbeispiele und Boards).
+
+## lia-flashcards
+
+`import: https://raw.githubusercontent.com/MINT-the-GAP/lia-flashcards/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/README.md`
+
+Setze `@BeginStapel(stapel-id, Titel)` hinter vier öffnende Backticks und
+`@EndStapel` vor die vier schließenden Backticks. Führe jede Karte mit
+`@BeginKarte(karten-id)` ein, wechsle mit `@MitteKarte` zur Rückseite und
+schließe sie mit `@EndKarte`. Stapel-IDs sind im Kurs eindeutig, Karten-IDs
+im jeweiligen Stapel. Verwende Buchstaben, Ziffern, Bindestriche oder
+Unterstriche.
+
+Für eine Wendekarte stehen Frage und Antwort auf gegenüberliegenden Seiten.
+Für automatische Prüfung setze ein natives LiaScript-Quiz auf die Vorderseite
+und die Musterlösung auf die Rückseite. Mehrere native Quizze behalten ihre
+eigenen Prüfschaltflächen. Für algebraisch gleichwertige Antworten importiere
+Algebrite zusätzlich direkt und setze den Prüfer unter das native Antwortfeld.
+Markdown, LaTeX, Bilder und Audio lassen sich auf den Karten einsetzen.
+
+| In der Demo belegte Quizform | Platzierung und Prüfung |
+|---|---|
+| Begriffs- und Zahleneingabe (`[[…]]`) | Eingabe auf der Vorderseite; Rechenweg oder Erklärung hinter `@MitteKarte`. |
+| Gleichwertige Terme oder Zahlenbereiche | `@Algebrite.check` oder `@Algebrite.check_margin` direkt unter der nativen Eingabe. |
+| Einfachauswahl und Mehrfachauswahl | Radiooptionen `[(X)]`/`[( )]` oder Checkboxen `[[X]]`/`[[ ]]`. Geeignet, wenn die Lernhandlung tatsächlich das Auswählen ist. |
+| Mehrere native Teilquizze auf einer Karte | Jede Teilaufgabe hat ihren eigenen Prüfknopf. Die Rückseite bündelt die Lösungen. Die Karte wendet sich nach der letzten geprüften Teilaufgabe. |
+
+Die Demo zeigt außerdem eine Bearbeitungsabfolge mit ausführbarem
+Code auf der Vorderseite und einem nativen Quiz auf der Rückseite.
+[Aufgaben- und Auswahlformen, Demo.md, Zeilen 152–229](https://github.com/MINT-the-GAP/lia-flashcards/blob/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/Demo.md#L152-L229),
+[Code und Quiz, Zeilen 231–257](https://github.com/MINT-the-GAP/lia-flashcards/blob/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/Demo.md#L231-L257).
+
+Offene Karten erscheinen in weiteren Durchgängen. Der Lernstand gehört zur
+Kursadresse und Stapel-ID und wird im jeweiligen Browser gespeichert.
+Bei geänderter Quizantwort auch die Musterlösung der Karte aktualisieren,
+denn die Rückseite ist für die Erkennung geänderter nativer Karten maßgeblich.
+Für vorhandene Kurse dokumentiert die README außerdem
+`@Stapel`, `@Karte`, `@Aufgabe`, `@Antwort`, `@Karteikarten`,
+`@Loesung` und `@Musterloesung`.
+
+Siehe [Stapel, Karten und native Quizze, Zeilen 228–305](https://github.com/MINT-the-GAP/lia-flashcards/blob/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/README.md#L228-L305), [Medien und IDs, Zeilen 307–331](https://github.com/MINT-the-GAP/lia-flashcards/blob/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/README.md#L307-L331), [Lernstand, Zeilen 418–439](https://github.com/MINT-the-GAP/lia-flashcards/blob/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/README.md#L418-L439) und [ältere Makros, Zeilen 473–475](https://github.com/MINT-the-GAP/lia-flashcards/blob/7f7a72f35ceabfd6f53c2d551b92a37cfab6a19e/README.md#L473-L475).

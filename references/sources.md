@@ -21,6 +21,7 @@ Repository:
 - [Speech-Recognition-Quiz](https://raw.githubusercontent.com/LiaTemplates/Speech-Recognition-Quiz/refs/heads/main/README.md)
 - [ABCjs](https://raw.githubusercontent.com/liaTemplates/ABCjs/main/README.md)
 - [AVR8js](https://raw.githubusercontent.com/liaTemplates/AVR8js/main/README.md)
+- [SpreadSheet](https://raw.githubusercontent.com/LiaTemplates/SpreadSheet/main/README.md)
 
 Kennzeichne diese Dokumente mit `usage_context=documentation`. Zähle darin
 enthaltene Beispiele nicht als reale Aufgaben der MINT-the-GAP-Sammlung.

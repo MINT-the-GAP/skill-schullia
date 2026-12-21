@@ -1,6 +1,6 @@
 # Mathematik-Templates: Makros und Optionsfamilien
 
-## API-Abgleich vom 18. Dezember 2026
+## API-Abgleich vom 18. und 20. Dezember 2026
 
 Die folgenden Belege aktualisieren die betroffenen Familien. Bei abweichenden
 älteren Beispielen haben diese Regeln und die verlinkte Original-README Vorrang.
@@ -10,7 +10,7 @@ und den Prüfkatalog. Prüfung statisch, ohne Browserausführung.
 
 - [Algebrite, Z. 204–303](https://github.com/LiaTemplates/Algebrite/blob/d814803217e41099cd9e09d1dfa792aae6809f0d/README.md#L204-L303) — `check` für Gleichwertigkeit, `check_expression` für Gleichungen, `check2` für Toleranz und `check_margin` für Grenzen. Quizaufrufe gehören direkt zur Eingabe.
 - [JSXGraph, Z. 14–49](https://github.com/LiaTemplates/JSXGraph/blob/3877b371fd863b12115e53da529f7128f5b060bf/README.md#L14-L49) — Die Bibliothek lädt auch MathJax. `@JSX.Jessie.Graph` und `@JSX.Jessie.Eval` sind eigene JessieCode-Varianten. Freie Boards nur bei begründeter Lücke.
-- [lia-canvas-ocr, Z. 102–416](https://github.com/MINT-the-GAP/lia-canvas-ocr/blob/8f71d133249273f186883fbc3c24c9082eab831e/README.md#L102-L416) — `@canvas` bevorzugt auf derselben Zeile **hinter** der Eingabe. `@BerechneOCR` ist eine eigenständige Prüfung mit automatisch erzeugter Lösung. Für Nullstellen `aufgabe=nullstellen`, für Ableitungen etwa `aufgabe=ableitung;ordnung=1;zeilenrueckmeldung=1`. Vorgabenmatrix Z. 359–415 prüfen.
+- [lia-canvas-ocr, Z. 102–416](https://github.com/MINT-the-GAP/lia-canvas-ocr/blob/24703110f4d92c78de14a1ed4db25125158db5b0/README.md#L102-L416) — `@canvas` bevorzugt auf derselben Zeile **hinter** der Eingabe. `@BerechneOCR` ist eine eigenständige Prüfung mit automatisch erzeugter Lösung. Für Nullstellen `aufgabe=nullstellen`, für Ableitungen etwa `aufgabe=ableitung;ordnung=1;zeilenrueckmeldung=1`. Vorgabenmatrix Z. 359–415 prüfen. Die OCR-Ausgabe normalisiert `∞` und `\infin` zu `\infty`. [Implementierung, Zeilen 395–411](https://github.com/MINT-the-GAP/lia-canvas-ocr/blob/24703110f4d92c78de14a1ed4db25125158db5b0/src/ocr/math-notation.ts#L395-L411).
 - [lia-coordinate, Z. 959–1020](https://github.com/MINT-the-GAP/lia-coordinate/blob/5fb41bf2af90086098cd3ce3d8c04807269026b7/README.md#L959-L1020) — `@CreatePoint` / `@ErzeugePunkt` bewertet die Zielposition mit Toleranz 0,05 und braucht ein zweites Kommentarargument. `@Point` / `@Punkt` mit `fix` liefert dagegen einen festen Punkt zum Ablesen.
 - [lia-mathpath, Z. 76–251](https://github.com/MINT-the-GAP/lia-mathpath/blob/45845f9c1f45d65c5e3a595a0cfbe9a96dca18f8/README.md#L76-L251) — Mathpath kann `@ADetails` selbst bereitstellen. Für gemeinsame Auswertung Freeze ab 1.0.1. Die SchulLia-Reihenfolge bleibt Freeze vor Mathpath. `@Lernpfad` liest den Lernstand und gehört bei gemeinsamem Import auf eine eigene normale Folie (Z. 301–383), nicht in den festen Wochenfooter.
 - [lia-pentominos, Z. 300–392](https://github.com/MINT-the-GAP/lia-pentominos/blob/42038044c5c79e92bd6ff666a839a21fc6468031/README.md#L300-L392) — `@PentominoDockQuizAuswahlN` begrenzt die Steinauswahl im negativen Zahlenfeld. `@PentominoQuizN` prüft einen Stein auf diesem Feld. Vor einem eigenen Summenprüfer die Quizvarianten prüfen.
@@ -454,6 +454,101 @@ benannte Linien als Relationsbasis, Regler/fremde Funktionsbindungen sind
 nicht verfügbar. Tangenten, Analysepunkte, Tabellen, Scharen, DGS,
 Regressions-/Rekonstruktionsaufgaben und sämtliche Quizfamilien brauchen
 interaktive Boards. Quelle: KO `README.md:420–495,542–550`.
+
+## lia-calculator
+
+`import: https://raw.githubusercontent.com/MINT-the-GAP/lia-calculator/2d89ed4e25dcb4f2db2f3405680fa13002df58f4/README.md`
+
+Setze `@calculator` direkt hinter das native Antwortfeld, um den
+wissenschaftlichen Rechner anzubieten. Mit `@calculator.with(aufgabe-id,profil)`
+wählst du die Aufgabenkennung und das Profil ausdrücklich. `grundlagen` bietet
+Grundrechenarten, Brüche und Klammern. `wissenschaftlich` bietet zusätzlich
+unter anderem Trigonometrie, Algebra, Vektoren, Matrizen, Gleichungen und
+Datenanalyse. Skripte und KaTeX-Ressourcen stehen relativ zur importierten README.
+
+Die Demo belegt native Zahlen-, Bruch- und Ausdruckseingaben mit einem
+Rechner direkt hinter dem jeweiligen Feld. Die Ergebnisübergabe trägt das
+berechnete Ergebnis in ein ausgewähltes Antwortfeld derselben Folie ein.
+Anschließend prüft das zugehörige LiaScript-Quiz die Eingabe. Plane den Rechner
+als Eingabehilfe, wenn das Lernziel die Verwendung eines Rechners zulässt.
+
+Siehe [Makrokopf und Ressourcen, Zeilen 1–21](https://github.com/MINT-the-GAP/lia-calculator/blob/2d89ed4e25dcb4f2db2f3405680fa13002df58f4/README.md#L1-L21) und [Bedienung, Rechenmodi und Einbindung, Zeilen 23–80](https://github.com/MINT-the-GAP/lia-calculator/blob/2d89ed4e25dcb4f2db2f3405680fa13002df58f4/README.md#L23-L80).
+
+## SpreadSheet
+
+`import: https://raw.githubusercontent.com/LiaTemplates/SpreadSheet/bb8bf1be566acc12b81e55bdea7f8b32cfba84ca/README.md`
+
+Schreibe `@spreadsheet` in die Öffnungszeile eines JSON-Codeblocks. Das
+JSON-Objekt enthält `worksheets` mit einem oder mehreren Arbeitsblättern.
+`data` enthält Zellwerte und Formeln als Zeichenketten wie `=SUM(A2:A4)`.
+`worksheetName`, `minDimensions` und `style` steuern Namen, Mindestgröße und
+Zellformatierung. Die README demonstriert `search` und `columnSorting` innerhalb
+von `options`.
+
+Mit `columns` konfigurierst du Spalten. Dokumentiert sind `text`, `numeric`,
+`dropdown`, `checkbox`, `calendar`, `image` und `color`. Prüfe je Spaltentyp
+`title`, `width`, `source`, `mask`, `decimal`, `multiple`, `readonly`,
+`format` und `render` auf Eignung. Für den Erhalt der Tabelle beim Folienwechsel
+setzt du `persistent: true` in den Kommentar der betreffenden Folie. Der
+Template-Kopf lädt JSSpreadsheet und JSuites mitsamt den Styles.
+
+Siehe [Makrokopf und Bibliotheken, Zeilen 12–40](https://github.com/LiaTemplates/SpreadSheet/blob/bb8bf1be566acc12b81e55bdea7f8b32cfba84ca/README.md#L12-L40), [JSON und Berechnungen, Zeilen 73–213](https://github.com/LiaTemplates/SpreadSheet/blob/bb8bf1be566acc12b81e55bdea7f8b32cfba84ca/README.md#L73-L213) sowie [Folienpersistenz und Spalten, Zeilen 302–364](https://github.com/LiaTemplates/SpreadSheet/blob/bb8bf1be566acc12b81e55bdea7f8b32cfba84ca/README.md#L302-L364).
+
+### SpreadSheet-Quizze im lokalen Stand
+
+Lokal geprüft ist `LiaTemplates/SpreadSheet` bei Commit
+`aa1a67816959746d50e3b0309631aea09ae1d050`. Die folgenden Makros benötigen
+die `README.md` dieses Stands samt `dist/spreadsheet.js` und
+`dist/spreadsheet.css`. Für die lokale Vorschau zeigt `examples/import.md`
+den relativen Import `import: ../README.md`. Wähle die Quizmakros für einen
+veröffentlichbaren Kurs erst nach Synchronisierung einer veröffentlichten
+Revision mit diesen Makros und ihren Assets. Die öffentliche Importadresse
+oben gehört zum veröffentlichten Tabellenmodus.
+
+| Lernhandlung | Konfiguration im JSON-Block | Geprüfte Antwort |
+|---|---|---|
+| Eine Folge in nebeneinanderliegenden Zellen eintragen | `"sequence": [3, 6, 12]` auf Ebene der Arbeitsmappe | Eine vollständige Folge in einer Zeile oder Spalte, in beiden Richtungen auf einem einzigen Tabellenblatt. Andere Zellen dürfen weitere Werte enthalten. |
+| Bestimmte Zellen oder ein Ergebnisraster ausfüllen | `"answers": {"B2": 14, "C2:D3": [[6, 9], [10, 15]]}` im jeweiligen Element von `worksheets`; `"readOnly": ["A1:D1", "A2:A3"]` schützt Vorgaben | Jede aufgeführte Zelle in allen betroffenen Blättern muss stimmen. Die Matrixgröße entspricht genau dem Zellbereich. Zeilen und Spalten bleiben für feste Adressen an ihrer Position. |
+
+Beide Formen vergleichen eingegebene Werte oder angezeigte Ergebnisse von
+Zellformeln. Deshalb kann die Prüfung einen korrekt eingegebenen Zahlenwert
+auch dann akzeptieren, wenn die Aufgabe eine Zellformel verlangt. Prüfe den
+Rechenweg oder die Nutzung einer Zellformel gesondert, wenn das zum Lernziel
+gehört. Zahlen akzeptieren Dezimalpunkt oder Dezimalkomma. Text wird ohne
+Randabstände, mit Beachtung der Groß- und Kleinschreibung verglichen.
+Boolesche Sollwerte akzeptieren auch `true`/`false` und `wahr`/`falsch`.
+
+- Kurzform: `json @spreadsheet.quiz` an der Öffnungsfence. Das Makro erzeugt
+  den nativen `[[!]]`-Prüfknopf intern und deaktiviert dessen Lösungsbutton.
+- Konfigurierbare Form: `json @spreadsheet.quiz.table(id)` an der Öffnungsfence.
+  Nach der schließenden Fence folgt die sichtbare Quizkette mit `[[!]]`,
+  optionalen `[[?]]`-Hinweisen und `@spreadsheet.quiz.check(id)`. Vergib pro
+  Aufgabe eine kursweit eindeutige ID und verwende sie in Tabelle und Prüfer.
+  Der Quizkommentar steht unmittelbar vor `[[!]]`, der Lösungsblock nach
+  dem Prüfer. Verwende für SchulLia die Lösungszäune nach dem
+  [Ausgabevertrag](authoring-contract.md) und die konfigurierbare Form, wenn
+  die Lernenden Hinweise, Teilauswertung oder eine Musterlösung brauchen.
+  Für SchulLia-BE und Explain gilt der reguläre Vertrag mit `@ADetails`.
+
+Der Quizkommentar unterstützt `data-score`, `data-max-trials`,
+`data-hint-button`, `data-solution-button` und die Rückmeldungen
+`data-text-failed`, `data-text-solved` und `data-text-resolved`. Bei
+`answers` aktiviert `data-show-partial-solution` nach der Prüfung grüne
+Umrandungen für korrekte und rot gestrichelte Umrandungen für falsche
+Einträge. Leere und gesperrte Zellen bleiben neutral. Änderungen in der
+Arbeitsmappe löschen die Markierungen bis zur nächsten Prüfung. Für
+Timerattribute gilt der direkte lia-timer-Import. Punkte und Versuchslimit
+stehen lokal am Quiz, auch bei importiertem GlobalQuiz.
+
+Bei gewünschter frischer Bearbeitung beachte die standardmäßige lokale
+Speicherung im Browser und setze nötigenfalls `"localPersistence": false`
+auf Arbeitsmappenebene. `"formulaLocale": "de-DE"` ist für die
+Formelhilfe im Importbeispiel belegt.
+
+Lokale Originalbelege im genannten Commit stehen in `README.md`,
+Zeilen 1–50, 315–341 und 401–535, in `examples/import.md`, Zeilen 1–109,
+und in `src/sequence-quiz.js`, `src/cell-quiz.js` sowie
+`src/index.js`, Zeilen 23–28 und 175–267.
 
 ## Abdeckungsgrenzen festhalten
 

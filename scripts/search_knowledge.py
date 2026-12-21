@@ -278,7 +278,7 @@ def search_rows(connection: sqlite3.Connection, args: argparse.Namespace) -> lis
     if types == ["task"] and (args.quiz_type or "").casefold() == "template_quiz":
         # Before v4 the stored task type could be "hint" even for a quiz macro.
         version = connection.execute("SELECT value FROM meta WHERE key='parser_version'").fetchone()
-        if version and version[0] == "4":
+        if version and version[0] in {"4", "5"}:
             where.append("item_id IN (SELECT task_id FROM tasks WHERE task_type IN ('template_quiz','mixed'))")
     placeholders = ",".join("?" for _ in types)
     where.append(f"item_type IN ({placeholders})")

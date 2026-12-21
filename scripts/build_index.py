@@ -26,7 +26,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_DIR = SCRIPT_DIR.parent
 DEFAULT_CORPUS = SKILL_DIR / "corpus"
 DEFAULT_TAXONOMY = SKILL_DIR / "references" / "operator-taxonomy.json"
-PARSER_VERSION = "4"
+PARSER_VERSION = "5"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -42,7 +42,10 @@ MULTI_HEADER_KEYS = {
     "attribute", "author", "formula", "import", "link", "script", "translation",
 }
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-FENCE_RE = re.compile(r"(?ms)^\s*(```|~~~).*?^\s*\1\s*$")
+FENCE_RE = re.compile(
+    r"(?ms)^[ \t]*(?P<fence>`{3,}|~{3,})(?![`~])(?P<info>[^\n]*)\n"
+    r"(?P<body>.*?)^[ \t]*(?P=fence)[ \t]*$"
+)
 SCRIPT_RE = re.compile(r"(?is)<script\b[^>]*>.*?</script\s*>")
 STYLE_RE = re.compile(r"(?is)<style\b[^>]*>.*?</style\s*>")
 ONLOAD_RE = re.compile(r"(?ms)^\s*@onload\b.*?^\s*@end\b")
@@ -134,11 +137,21 @@ def mask_regex(text: str, pattern: re.Pattern[str]) -> str:
 
 
 def mask_code_block(match: re.Match[str]) -> str:
-    """Mask examples but keep a real quiz decorator on the opening fence."""
+    """Keep live macro decorators and native quiz syntax in an authored card stack."""
     value = match.group()
-    decorator = re.match(r"\s*```text[ \t]+@LLMQuiz(?:\.question)?\([^\n]*", value)
-    end = decorator.end() if decorator else 0
-    return value[:end] + re.sub(r"[^\n]", " ", value[end:])
+    info = match["info"].strip()
+    if match["fence"] == "````" and re.match(r"@BeginStapel\(", info):
+        start = match.start("body") - match.start()
+        end = match.end("body") - match.start()
+        body = FENCE_RE.sub(mask_code_block, match["body"])
+        return value[:start] + body + re.sub(r"[^\n]", " ", value[end:])
+    if match["fence"].startswith("`") and (
+        re.match(r"text[ \t]+@LLMQuiz(?:\.question)?\(", info)
+        or re.fullmatch(r"json[ \t]+@spreadsheet(?:\.quiz(?:\.table\([^()\n]+\))?)?", info)
+    ):
+        end = match.end("info") - match.start()
+        return value[:end] + re.sub(r"[^\n]", " ", value[end:])
+    return mask_match(value, match)
 
 
 def strip_markup(value: str) -> str:

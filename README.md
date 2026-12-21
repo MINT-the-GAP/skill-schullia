@@ -172,8 +172,12 @@ Agent diesen Schritt gemäß `SKILL.md` ebenfalls selbst aus.
 
 ## Verwendung
 
-Der Agent kann den Skill anhand seiner Beschreibung automatisch auswählen. Du
-kannst ihn auch ausdrücklich nennen, zum Beispiel:
+Die Agentenumgebung wählt anhand der Skill-Beschreibung aus, welche Anfragen
+sie an den Skill weitergibt. Nach der Aktivierung liest der Agent die
+kanonische `SKILL.md` und prüft bei neuen Aufgaben vor dem Entwurf die
+Originalaufgaben, die Template-READMEs und den
+[Autorenplan](references/authoring-plan.md). Du kannst den Skill auch
+in der Anfrage ausdrücklich aufrufen, zum Beispiel:
 
 ```text
 Nutze schullia-knowledge, um eine Mathematikaufgabe für Klasse 7 als
@@ -226,6 +230,7 @@ Zusätzlich sind folgende Dokumentationsquellen fest konfiguriert:
 - Speech-Recognition-Quiz
 - ABCjs
 - AVR8js
+- SpreadSheet
 
 „Fest konfiguriert“ bedeutet nicht, dass ihr Inhalt eingefroren ist: Beim
 Abgleich wird der aktuelle Stand des jeweils angegebenen Branches aufgelöst.

@@ -63,9 +63,11 @@ Operator, Metatag und Anforderungsniveau trotzdem zusammenpassen.
 2. Bestimme die Antwortform: feste Option, mathematischer Ausdruck, Größe mit
    Einheit, Freitext, Textänderung, Markierung, Drag-and-drop oder grafische
    Konstruktion.
-3. Wähle den kleinsten technisch vollständigen Archetyp. Beginne nativ und
-   ergänze nur Templates, die Prüfung, Eingabe, Darstellung oder Rückmeldung
-   tatsächlich verbessern.
+3. Wähle den Archetyp, der die Lernhandlung vollständig ausführen und prüfen
+   lässt. Beginne mit der nötigen Eingabe. Eine native Auswahl ist passend,
+   wenn Erkennen oder Auswählen die eigentliche Leistung ist. Für eine
+   Begründung, einen Rechenweg oder eine Zeichnung prüfe die passende
+   Fachinteraktion und ihre echte Verwendung in Originalaufgaben.
 4. Lege erst danach Optionsprofil, Direktimporte, Hinweise, Lösung,
    Wiederholung und Bewertung fest. Jede bewertbare Lernhandlung erhält dabei
    den sichtbaren Imperativoperator und die operatorgerechte Lösungsform aus
@@ -656,6 +658,23 @@ Darstellung plus separates Quiz.
 Lies die [geprüften Aufgabenblöcke](authoring-examples.md) und die
 [aktuelle Mathematikreferenz](template-math.md). Ein fertiger Plot zeigt
 eine Funktion, die Rekonstruktion prüft eine Zeichnung.
+
+### Grafisches Ableiten
+
+Zeige den Ausgangsgraphen und gib ein Intervall vor, auf dem Lernende den
+Ableitungsgraphen selbst skizzieren. Bereite das Board mit Freihandstift vor,
+halte den Zeichenauftrag im Vollbild sichtbar und prüfe die gezeichnete
+Kurve über `@Rekonstruktion` oder die Optionsvariante. Verwende sichtbare
+Nullstellen und Vorzeichenwechsel der Steigung als Hinweise und zeige den
+Zielgraphen samt fachlicher Erklärung in der Lösung. Einzelne abgelesene
+Werte helfen bei der Vorbereitung der Skizze.
+
+Die Aufgabensammlung enthält dafür eine lineare Ableitung aus einer Parabel,
+eine quadratische Ableitung aus einer kubischen Funktion sowie anspruchsvollere
+Formen mit einer quartischen Funktion oder einer Sinusfunktion.
+[Aufgabe 0015, Zeilen 35–92](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/05_Differentiation_und_Integration/01_Ableitungen/Aufgabe_0015.md#L35-L92),
+[Aufgabe 0017, Zeilen 35–92](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/05_Differentiation_und_Integration/01_Ableitungen/Aufgabe_0017.md#L35-L92),
+[Aufgabe 0019, Zeilen 35–92](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/05_Differentiation_und_Integration/01_Ableitungen/Aufgabe_0019.md#L35-L92).
 
 ### Auswahl
 

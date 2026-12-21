@@ -24,6 +24,90 @@ def check(text, gaps=(), profile='task', **kwargs):
 
 
 class Audit(unittest.TestCase):
+    def test_planned_drawing_requires_a_pen_and_a_check_on_the_same_board(self):
+        def planned(text):
+            part = {'response': 'drawing', 'action': 'Ableitungsgraph zeichnen',
+                    'lines': [1, len(text.splitlines())]}
+            return {i.code for i in v.validate_planned_responses(text, [part])}
+
+        self.assertEqual(planned(BOARD), set())
+        self.assertIn('plan.drawing', planned('Lies zwei Werte ab.\n\n[[ 2 ]]\n[[ 4 ]]'))
+        self.assertIn('plan.drawing', planned(BOARD.replace('910;', '')))
+        self.assertIn('plan.drawing', planned(BOARD.replace('@DGS(`A', '@DGS(`B')))
+        self.assertIn('plan.drawing', planned('********\n' + BOARD + '********'))
+        self.assertIn('plan.choice', planned(BOARD + '\n[[X]] Alternative'))
+
+    def test_planned_open_and_ocr_responses_cannot_be_substituted(self):
+        def planned(text, response):
+            part = {'response': response, 'action': 'Bearbeite die Aufgabe',
+                    'lines': [1, len(text.splitlines())]}
+            return {i.code for i in v.validate_planned_responses(text, [part])}
+
+        llm = '[[Begründung]]\n```text @LLMQuiz(0.66,`Begründe`)\nText\n```'
+        self.assertEqual(planned(llm, 'reasoning'), set())
+        self.assertIn('plan.reasoning', planned(llm.split('\n', 1)[1], 'reasoning'))
+        self.assertIn('plan.reasoning', planned('[[X]] Schon formuliert', 'reasoning'))
+        self.assertIn('plan.choice', planned('[[X]] Schon formuliert', 'reasoning'))
+        self.assertEqual(planned('@BerechneOCR(`2x=4`,`aufgabe=gleichung`)', 'ocr-work'), set())
+        self.assertIn('plan.ocr', planned('[[ 2 ]]', 'ocr-work'))
+        self.assertIn('plan.choice', planned('[[ a | (b) ]]', 'other'))
+
+    def test_authoring_plan_checks_pinned_sources_and_original_tasks(self):
+        import hashlib
+        import json
+        import sqlite3
+        from contextlib import closing
+        from authoring_plan import load_plan
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'references').mkdir()
+            (root / 'references' / 'detail.md').touch()
+            coordinate = 'ghrepo:mint-the-gap/lia-coordinate'
+            readme = b'Use @Rekonstruktion in the drawing task.\n'
+            digest = hashlib.sha256(readme).hexdigest()
+            (root / 'references' / 'template-catalog.json').write_text(json.dumps({'templates': [{
+                'source_id': coordinate, 'reviewed_revision': 'template-rev',
+                'readme_sha256': digest, 'reference': 'detail.md',
+            }]}), encoding='utf-8')
+            (root / 'template.md').write_bytes(readme)
+            template = {'source_id': coordinate, 'path': 'README.md', 'revision': 'template-rev',
+                        'line': 1, 'quote': '@Rekonstruktion'}
+            originals = []
+            with closing(sqlite3.connect(root / 'index.sqlite')) as db, db:
+                db.execute('CREATE TABLE documents(document_id, source_id, path, revision_sha, '
+                           'local_relpath, encoding, usage_context, content_sha256)')
+                db.execute('CREATE TABLE tasks(task_id, document_id, start_line, end_line, usage_context)')
+                db.execute('INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                           ('readme', coordinate, 'README.md', 'template-rev',
+                            'template.md', 'utf-8', 'documentation', digest))
+                for index in range(3):
+                    name = f'example-{index}.md'
+                    raw = b'Zeichne den gesamten Ableitungsgraphen.\n'
+                    (root / name).write_bytes(raw)
+                    db.execute('INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                               (name, 'public', name, 'original-rev', name, 'utf-8',
+                                'task-content', hashlib.sha256(raw).hexdigest()))
+                    db.execute('INSERT INTO tasks VALUES (?, ?, 1, 1, ?)',
+                               (name, name, 'task-content'))
+                    originals.append({'source_id': 'public', 'path': name, 'revision': 'original-rev',
+                                      'line': 1, 'quote': 'Zeichne den gesamten Ableitungsgraphen.'})
+            parts = [{'response': 'drawing', 'action': 'Zeichne f′', 'original': 1,
+                      'transfer': 'Kurve mit dem Stift auf einer neuen Aufgabe rekonstruieren',
+                      'templates': [coordinate]}]
+            plan = {'originals': originals, 'templates': [template], 'parts': parts}
+            path = root / 'plan.json'
+            with patch('authoring_plan.ROOT', root):
+                path.write_text(json.dumps(plan), encoding='utf-8')
+                self.assertEqual(load_plan(path, root), parts)
+                path.write_text(json.dumps(dict(plan, originals=[originals[0]] * 3)), encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, 'drei verschiedene'):
+                    load_plan(path, root)
+                path.write_text(json.dumps(plan), encoding='utf-8')
+                (root / 'template.md').write_bytes(readme.replace(b'Use', b'Had'))
+                with self.assertRaisesRegex(ValueError, 'Originaldatei'):
+                    load_plan(path, root)
+
     def test_ocr_equations(self):
         for term in ('7x-9=3x+19', '0.5x+1=5', 'x^2-5x+4=0', '-x+1=2'):
             self.assertTrue(v.known_template_solution(f'@BerechneOCR(`{term}`,`aufgabe=gleichung;zeilenrueckmeldung=1`)'))

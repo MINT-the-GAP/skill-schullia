@@ -52,6 +52,11 @@ Index- oder Quiztyp-Fehltreffer belegt keine fehlende Funktion.
   Algebrite, für unterstützte Rechenwege `@BerechneOCR`.
 - Korrekturen → Orthography, Textstellen → Marker, inhaltliche Begründungen
   → vollständig konfigurierte LLM-Bewertung, soweit fachlich passend.
+- Grafisches Ableiten → Ausgangsgraph, Freihandstift und Prüfung des von Lernenden
+  gezeichneten Ableitungsgraphen mit Coordinate-Rekonstruktion. Übernimm den
+  Aufbau eines passenden [Originals](task-archetypes.md#grafisches-ableiten).
+- Tabellenbearbeitung als Lernhandlung → prüfe die [SpreadSheet-Quizze](template-math.md#spreadsheet-quizze-im-lokalen-stand).
+  Für das Auslesen eines einzelnen Tabellenwerts genügt oft eine native Eingabe.
 - Kurze parallele Teile → DynFlex. Geometrie, Funktionen und Konstruktionen
   → [Coordinate-Beispiele](authoring-examples.md). Eine bestehende
   Makrolösung hat Vorrang vor eigenen JS-, SVG-, CSS- oder JSXGraph-Nachbauten.
@@ -62,9 +67,8 @@ Programmierauftrag bleibt zulässig.
 
 ## Einsatzmatrix aller geprüften Templates
 
-Stand: 24 Templates im synchronisierten Quellenumfang, einschließlich der fünf
-konfigurierten LiaTemplates. Das ist keine Behauptung über sämtliche weltweit
-verfügbaren LiaTemplates. Revisionen und README-Prüfsummen stehen im
+Stand: 27 Templates im synchronisierten Quellenumfang, einschließlich der sechs
+konfigurierten LiaTemplates. Revisionen und README-Prüfsummen stehen im
 [Prüfkatalog](template-catalog.json). Die Detailreferenzen enthalten die
 öffentlichen Makros und Optionsfamilien mit Quellenzeilen.
 
@@ -75,12 +79,16 @@ verfügbaren LiaTemplates. Revisionen und README-Prüfsummen stehen im
 | Wörter, Sätze, Begriffe und Ergebnisse zuordnen | `lia-kachel`: native Drop-Ziele, Kachelbeschriftung/Antwort, `@Kachelfolge`, gruppenweise `@KachelgruppeN` mit `@KachelgruppenCheck`, Reihenfolge ausdrücklich prüfen | [Sprache](template-language.md) |
 | Textstellen untersuchen, Kategorien markieren | `lia-marker`: globaler Marker, `@TextmarkerQuiz`, alle sechs Farben, beliebige Farbe, Demonstrationsmarkierung, Lösung und native Gates | [Sprache](template-language.md) |
 | Aussprache, Vorlesen, gesprochene Antworten | `Speech-Recognition-Quiz`: `@SpeechRecognition`, Sprache, Sollphrase und Transkriptfeedback | [Sprache](template-language.md) |
+| Begriffe, Vokabeln und kurze Aufgaben wiederholen | `lia-flashcards`: Wendekarten und native Quizze im Stapel, Wiederholungsdurchgänge und lokaler Lernstand | [Kurs](template-course.md#lia-flashcards) |
 | Handschrift, Rechenwege, Skizzen und OCR | `lia-canvas-ocr`: Zeichenflächen, OCR, Rechenwegprüfung und Zeilenrückmeldung | [Mathematik](template-math.md) |
 | Koordinaten, Punkte, Formen, Konstruktionen | `lia-coordinate`: System, Zeichenwerkzeuge, Quizvarianten, Toleranzen, Feedback und kombinierte Prüfungen | [Mathematik](template-math.md) |
 | Gleichstrom-Schaltpläne zeichnen, ergänzen und prüfen | `lia-electro`: Editor, Komponenten- und Kabelmakros, Exportprofil und Ergänzungsquiz; direkter JSXGraph- und Coordinate-Import erforderlich | [Elektrotechnik](template-electro.md) |
 | Brüche, Flächenanteile, Strichlisten | `lia-Mathe`: Kreis-/Rechteckquiz, Anzeigevarianten, `@Strichliste` und `@liaQuizC` | [Mathematik](template-math.md) |
 | Erklärungen und Begriffsunterstützung | `lia-mathpath`: Explain-Themen, Glossar, Tooltips und `@Lernpfad` mit Kontext aus `@ADetails` | [Mathematik](template-math.md) |
 | Flächen legen, Polyominos, Hundertertafel | `lia-pentominos`: freie Darstellung und Quiz, Steintypen, Zahlen und Transformationen | [Mathematik](template-math.md) |
+| Rechenhilfe direkt am Antwortfeld | `lia-calculator`: wissenschaftlicher Rechner oder Grundrechenprofil, Rechenverlauf und Ergebnisübergabe | [Mathematik](template-math.md#lia-calculator) |
+| Messwerte erfassen und Daten auswerten | `SpreadSheet`: editierbare Arbeitsblätter mit Zellformeln, Spaltentypen sowie Suche und Sortierung | [Mathematik](template-math.md#spreadsheet) |
+| Zahlenfolgen in Zellen eintragen und Ergebnisraster füllen | `SpreadSheet`: Folgenquiz, adressierte Zell- und Bereichsprüfung, Teilauswertung bei Zellantworten; verfügbar im geprüften lokalen Stand | [Lokale Quiz-API](template-math.md#spreadsheet-quizze-im-lokalen-stand) |
 | Symbolische Mathematik und gleichwertige Terme | `Algebrite`: CAS-Auswertung, Gleichwertigkeitsprüfung, Toleranzen, Intervalle und Gleichungen | [Mathematik](template-math.md) |
 | Dynamische Geometrie und mathematische Visualisierung | `JSXGraph`: `@JSX.*`, Board-Konfiguration und Einbettung | [Mathematik](template-math.md) |
 | Nebeneinander angeordnete Material-/Aufgabenflächen | `lia-DynFlex`: Container, Größen und Interaktionsvarianten | [Kurs](template-course.md) |

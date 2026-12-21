@@ -34,7 +34,7 @@ class InventoryTests(unittest.TestCase):
         )
         catalog_by_id = {item['source_id']: item for item in catalog['templates']}
         contract_by_id = {item['source_id']: item for item in contract['templates']}
-        self.assertEqual(len(catalog_by_id), 24)
+        self.assertEqual(len(catalog_by_id), 27)
         self.assertEqual(set(contract_by_id), set(catalog_by_id))
 
         rule_ids = {

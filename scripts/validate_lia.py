@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sqlite3
 import sys
 import unicodedata
 from urllib.parse import urlsplit
@@ -13,9 +14,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 if __package__:
+    from .authoring_plan import load_plan
     from .explain_catalog import assessment, key as topic_key, load_topics
     from .authoring_macros import COORDINATE, NOTE_RE, QUIZ_RE, STATIC_COORDINATE
 else:
+    from authoring_plan import load_plan
     from explain_catalog import assessment, key as topic_key, load_topics
     from authoring_macros import COORDINATE, NOTE_RE, QUIZ_RE, STATIC_COORDINATE
 
@@ -1129,6 +1132,59 @@ def audit_boards(text, complete, issues):
                     resets.add(board)
 
 
+CHOICE_RE = re.compile(r'\[\[\s*[Xx ]\s*\]\]|' + RADIO_RE.pattern)
+
+
+def validate_planned_responses(text: str, parts: list[dict]) -> list[Issue]:
+    """Match the planned response to its actual task block, outside solutions and code."""
+    issues: list[Issue] = []
+    normalized = text.replace('\r\n', '\n').replace('\r', '\n')
+    visible = assessment_source(normalized)
+    lines = visible.splitlines()
+    raw_lines = mask_fenced_bodies(normalized).splitlines()
+    for part in parts:
+        span = part.get('lines')
+        if (not isinstance(span, list) or len(span) != 2 or
+                not all(type(line) is int for line in span) or not 1 <= span[0] <= span[1] <= len(lines)):
+            add(issues, 'error', 'plan.lines', 1, 'Jeden geplanten Teil mit gültigem Zeilenbereich im Entwurf verbinden.')
+            continue
+        start, end = span
+        block = '\n'.join(lines[start - 1:end])
+        raw = '\n'.join(raw_lines[start - 1:end])
+        response = part['response']
+        choice = bool(CHOICE_RE.search(block)) or response_forms(block)[0]
+        if response == 'choice':
+            if not choice:
+                add(issues, 'error', 'plan.choice', start, 'Die geplante Auswahl fehlt im Teil.')
+            continue
+        if choice:
+            add(issues, 'error', 'plan.choice', start, 'Eine Auswahl ersetzt hier die geplante Antwortform.')
+        if part.get('manual_review') or response == 'other':
+            add(issues, 'review', 'plan.response', start, f'Konkrete Antwort und Prüfweg für diese Lernhandlung abgleichen: {part["action"]}')
+            continue
+        if response == 'reasoning':
+            if (not re.search(r'(?m)^\s*`{3,}text\s+@LLMQuiz(?:\.question)?\(', block)
+                    or not re.search(r'(?m)^\s*\[\[(?![?!])[^\]\n]+\]\]', block)):
+                add(issues, 'error', 'plan.reasoning', start, 'Die freie Begründung benötigt das geplante LLMQuiz.')
+        elif response == 'ocr-work':
+            if not re.search(r'@BerechneOCR\(', block):
+                add(issues, 'error', 'plan.ocr', start, 'Der geplante handschriftliche Rechenweg benötigt @BerechneOCR.')
+        elif response == 'drawing':
+            calls = [(match[1], match[2]) for match in CALL.finditer(raw)
+                     if block[match.start():match.start(1)].strip()]
+            drawings = {spec.split(';', 1)[0].strip() for name, spec in calls if name in RECON}
+            pens = set()
+            for name, spec in calls:
+                if name == 'DGS':
+                    tools = re.search(r'\btools\s*=\s*\[([^\]]*)\]', spec)
+                    if not tools or not tools[1].strip() or '910' in re.findall(r'\d+', tools[1]):
+                        pens.add(spec.split(';', 1)[0].strip())
+            if not drawings & pens:
+                add(issues, 'error', 'plan.drawing', start,
+                    'Die geplante Zeichnung benötigt Freihandwerkzeug und Rekonstruktionsprüfung am selben Board.')
+    return issues
+
+
 def protected_language(text):
     """Only plain prose lines may change. Preserve all quiz, macro and markup lines."""
     _, _, end = parse_header(text)
@@ -1629,14 +1685,29 @@ def validate(text: str, profile: str, reference_text: str | None = None, *, coll
 
 def main() -> int:
     parser = argparse.ArgumentParser(description='Prüft erzeugte SchulLia-/LiaScript-Inhalte.')
-    parser.add_argument('path', type=Path, help='Zu prüfende Markdown-Datei')
-    parser.add_argument('--profile', choices=('course', 'weekly', 'task'), required=True)
+    parser.add_argument('path', type=Path, nargs='?', help='Zu prüfende Markdown-Datei')
+    parser.add_argument('--profile', choices=('course', 'weekly', 'task'))
+    parser.add_argument('--authoring-plan', type=Path, help='Quellen und geplante Lernhandlungen vor oder nach dem Entwurf prüfen')
     parser.add_argument('--reference-shell', type=Path, help='Referenz für einen zu bewahrenden Kursrahmen')
     parser.add_argument('--collection', action='store_true', help='Standardkopf der Aufgabensammlung im Profil course prüfen')
     parser.add_argument('--language-only', action='store_true', help='Nur Prosa einer unbewerteten Referenzauswahl ändern')
     parser.add_argument('--strict', action='store_true', help='Warnungen ebenfalls als Fehlschlag behandeln')
     parser.add_argument('--json', action='store_true', help='Maschinenlesbare Ausgabe')
     args = parser.parse_args()
+
+    if args.path and not args.profile:
+        parser.error('--profile ist für eine Markdown-Datei erforderlich.')
+    if not args.path and not args.authoring_plan:
+        parser.error('Markdown-Datei oder --authoring-plan erforderlich.')
+    parts = None
+    if args.authoring_plan:
+        try:
+            parts = load_plan(args.authoring_plan)
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            parser.error(str(exc))
+    if not args.path:
+        print(f'Autorenplan: {len(parts)} geplante Teile mit geprüften Quellen')
+        return 0
 
     text = args.path.read_bytes().decode('utf-8-sig')
     reference_text = None
@@ -1650,6 +1721,10 @@ def main() -> int:
             parser.error(str(exc))
     issues = validate(text, args.profile, reference_text, collection=args.collection,
                       topics=topics, language_only=args.language_only)
+
+    if parts is not None:
+        issues.extend(validate_planned_responses(text, parts))
+        issues.sort(key=lambda issue: (issue.line, issue.severity, issue.code))
 
     if args.json:
         print(json.dumps([asdict(issue) for issue in issues], ensure_ascii=False, indent=2))

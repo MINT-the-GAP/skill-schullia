@@ -32,6 +32,7 @@ QUIZ_NAMES = {name for group in COORDINATE_QUIZZES for name in group} | {
     'orthography', 'orthographytext', 'diktat', 'PentominoQuiz', 'PentominoDockQuiz',
     'PentominoDockQuizN', 'PentominoDockQuizAuswahl', 'PentominoDockQuizAuswahlN', 'PentominoQuizN',
     'circleQuiz', 'circleQuizC', 'rectQuiz', 'rectQuizC', 'liaQuiz', 'liaQuizC',
+    'spreadsheet.quiz',
 }
 QUIZ_RE = re.compile(r'@(?:' + '|'.join(map(re.escape, sorted(QUIZ_NAMES))) + r')(?![\w.])')
 NOTE_RE = re.compile(
@@ -49,7 +50,7 @@ def macro_role(name: str) -> str:
     name = name.lstrip('@')
     if name in QUIZ_NAMES:
         return 'template_quiz'
-    if name in COORDINATE:
+    if name in COORDINATE or name in {'spreadsheet', 'spreadsheet.quiz.table', 'calculator', 'calculator.with'}:
         return 'display'
     if name == 'Explain':
         return 'hint'
