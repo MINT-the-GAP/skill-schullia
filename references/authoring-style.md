@@ -192,6 +192,7 @@ Kennzeichne kurze Teile einer neuen Aufgabenfamilie mit `**$a)\;\;$**`,
 `**$b)\;\;$**` usw. Behalte in Vorlagen auch `__$a)\;\;$__`, `**$a)$**`
 und `**a)**` bei. Ein Verweis auf b) im Satz ist kein neuer Teil.
 Bevorzuge für parallele kurze Aufgaben den [DynFlex-Aufbau der Beispiele](authoring-examples.md).
+Nutze in der Sammlung den [gemeinsamen Arbeitsauftrag und automatischen Umbruch](authoring-contract.md#einzelaufgaben-mit-mehreren-teilen).
 Für neue Aufgaben der Sammlung gehören die beiden Gradangaben vor den Auftrag,
 wenn Vernetzungs- und Schwierigkeitsgrad belastbar bestimmt sind. Prüfe die
 Dateien unter `pics/grad/` und `pics/sgrad/`, Alt-Texte und Metadaten.

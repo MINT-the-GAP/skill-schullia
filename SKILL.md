@@ -204,6 +204,10 @@ Reihenfolgevertrag.
    im Profil `course`. Für ausdrücklich schlanke oder native Aufgaben, fremde
    Projektvorgaben und sonstige Kurse gilt die [Kursvorlage](assets/liascript-course-template.md), bei
    `task` die [Aufgabenblockvorlage](assets/schullia-task-fragment-template.md).
+   „Aufgabenset“ allein bestimmt das Ausgabeprofil nicht. Kläre gezielt, wenn
+   Sammlungseinzelaufgabe und eigener Kurs plausibel sind und Ablageort,
+   Dateizahl oder Kursstruktur davon abhängen. Folge für die Mathematikreihe
+   um Lia11_04 den [Reihenkonventionen](references/authoring-contract.md#klasse-11-wochenaufgabenreihe-lia11).
    Ein vorhandener, ausdrücklich vorgegebener Kursrahmen hat Vorrang und wird
    mit `--reference-shell` geschützt. Nur vollständige Kurse erhalten einen
    Hauptkopf `<!-- ... -->`; füge in Ausschnitte niemals einen zweiten ein.
@@ -312,7 +316,8 @@ Reihenfolgevertrag.
 9. Stelle die Frage als normalen Absatz unmittelbar vor das Quiz. Verwende
    Überschriften nur für echte Seiten oder Abschnitte; strukturiere kleine
    Teilaufgaben standardmäßig mit `**$a)\;\;$**`, `**$b)\;\;$**` und bei
-   parallelen kurzen Eingaben bevorzugt mit DynFlex. Bewahre Vorlagenvarianten
+   parallelen kurzen Eingaben bevorzugt mit DynFlex. Für Sammlungseinzelaufgaben
+   gilt der [gemeinsame Arbeitsauftrag](references/authoring-contract.md#einzelaufgaben-mit-mehreren-teilen). Bewahre Vorlagenvarianten
    und verkette keine Überschriftenmarker. Wende dafür den vollständigen
    Überschriftenvertrag aus
    [authoring-contract.md](references/authoring-contract.md) an. Prüfe außerdem
@@ -347,7 +352,8 @@ Reihenfolgevertrag.
    Je Bewertung gelten echte Fachtags und `[[?]] @Explain`. Nur bei belegter
    Kataloglücke gilt die [Ausnahme](references/authoring-contract.md#explain-verbindlich-anbinden)
    mit Fachhinweis, vollständiger Lösung und `<!-- explain-gap: Fach-Tag -->`
-   nach `@ADetails`. Keine Ausweichaufgabe und kein fachfremdes Tutorial.
+   nach `@ADetails`. Die Reihe Lia11 hat eine ausdrückliche Ausnahme für den
+   Texthinweis. Keine Ausweichaufgabe und kein fachfremdes Tutorial.
 10. Wende den Leerzeilen-, Import-, Header-, Footer- und Aufgabenblockvertrag aus
    [authoring-contract.md](references/authoring-contract.md) zeilengleich an.
    Entferne alle Vorlagenplatzhalter vor der Ausgabe. Gib einen fehlenden Autor
@@ -356,7 +362,9 @@ Reihenfolgevertrag.
    Bei neuen oder fachlich geänderten Aufgaben ergänze `--authoring-plan PLAN.json`
    mit den Entwurfszeilen jedes geplanten Teils. Bei
    bewahrtem `course`- oder `weekly`-Kursrahmen zusätzlich mit
-   `--reference-shell ALT.md`. Prüfe den Sammlungskopf mit `--profile course --collection --strict`. Vergleiche Kopf, Layout, Interaktionen und Bewertung
+   `--reference-shell ALT.md`. Prüfe den Sammlungskopf mit `--profile course --collection --strict`.
+   Ergänze für die Wochenaufgabenreihe Lia11 im Profil `weekly` die Option
+   `--weekly-series lia11`. Vergleiche Kopf, Layout, Interaktionen und Bewertung
    je Teil gegen das prägende Original und korrigiere unbegründete Abweichungen.
    `--language-only` ergänzt ausschließlich die reine Sprachkorrektur einer
    unveränderten nativen Bestandsauswahl ohne Bewertung. Prüfe `review`-Befunde
@@ -401,7 +409,9 @@ die vollständige
 [Gamification-Skillanweisung](skills/schullia-gamification/SKILL.md) und folge
 ihrem Routing. Ihr Positionskatalog und read-only Mapper spezifizieren diesen
 Teil der vorliegenden Route; Klärungsgate, Variationsvertrag und Witness dieser
-kanonischen Hauptanweisung bleiben verbindlich.
+kanonischen Hauptanweisung bleiben verbindlich. Plane nach jeder richtig
+abgeschlossenen eigenständig bewerteten Quizkette eine
+[erreichbare Belohnung](skills/schullia-gamification/SKILL.md#jede-erfolgreiche-quizkette-belohnen).
 
 #### Text- und Reihenfolgevertrag der Gamificationphase
 

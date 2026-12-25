@@ -83,6 +83,25 @@ oder verwende unveränderten vorhandenen Kurstext.
 
 ## Verbindlicher Ablauf
 
+### Jede erfolgreiche Quizkette belohnen
+
+Plane für jede eigenständig bewertete Aufgabe und Teilaufgabe mindestens
+einen Fund, der durch ihre richtige Lösung erreichbar wird. Gemeinsam
+geprüfte Eingabefelder bilden eine Quizkette. Das gilt auch für Prüfungen,
+die ein importiertes Aufgabenmakro erzeugt. Eine kleine Energiekiste,
+eine Truhe, ein Werkzeug, ein Puzzleteil oder ein einzelner wirksamer Perk
+genügt. Platziere einen an das Lösungsfeedback gebundenen Fund so, dass
+Lernende ihn dort sehen und einsammeln können. Prüfe je eingesetzter
+Quiztechnik, dass der Fund nach einem Fehlversuch verborgen bleibt und
+nach einer richtigen Prüfung erscheint.
+
+Verknüpfe im Witness jede Quizkette mit ihrer Belohnung. Simuliere bei
+aktiver Energie zuerst die Prüfkosten und dann den erreichbaren Fund.
+Nutze für die garantierte Bilanz bei jedem Präfix nur sichere Zuwächse.
+Sichere eine kleine Fehlerreserve auch über Folgen mit Perks oder
+anderen Belohnungen ohne Energiegewinn.
+
+
 ### 1. Bestand kartieren
 
 Erfasse vor jedem Entwurf:

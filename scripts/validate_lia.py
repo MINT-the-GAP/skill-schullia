@@ -10,6 +10,7 @@ import sqlite3
 import sys
 import unicodedata
 from urllib.parse import urlsplit
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -44,6 +45,13 @@ class AssessmentUnit:
     line: int
     text: str
     inherited_instruction: str = ''
+
+
+@dataclass(frozen=True)
+class FlexChild:
+    start: int
+    end: int
+    section_start: int
 
 
 HEADER_RE = re.compile(r'\A<!--\s*\n(?P<body>.*?)\n-->', re.DOTALL)
@@ -324,10 +332,41 @@ def declared_operator_ids(text: str) -> tuple[set[str], list[str]]:
     return declared, unknown
 
 
-def assessment_units(block: str, start_line: int, task_number: int | None) -> list[AssessmentUnit]:
-    # Keep offsets into the original for solutions and diagnostics. In a fullscreen
-    # note, the first visible characters belong to the second macro argument.
-    visible = assessment_source(block)
+FLEX_TAG_RE = re.compile(r'<(/?)(section|div)\b([^>]*)>', re.IGNORECASE)
+HTML_CLASS_RE = re.compile(r"""(?<![\w-])class\s*=\s*(["'])(.*?)\1""", re.IGNORECASE)
+
+
+def flex_children(visible: str) -> list[FlexChild]:
+    """Collect direct, closed flex-child divs of authored DynFlex sections."""
+    stack: list[tuple[str, int, set[str]]] = []
+    children: list[FlexChild] = []
+    for tag in FLEX_TAG_RE.finditer(visible):
+        closing, name, attributes = tag.groups()
+        name = name.lower()
+        if not closing:
+            classes = HTML_CLASS_RE.search(attributes)
+            stack.append((name, tag.start(), set(classes[2].split()) if classes else set()))
+        elif stack and stack[-1][0] == name:
+            _, start, classes = stack.pop()
+            if (name == 'div' and 'flex-child' in classes and stack
+                    and stack[-1][0] == 'section' and 'dynFlex' in stack[-1][2]):
+                children.append(FlexChild(start, tag.end(), stack[-1][1]))
+    return children
+
+
+def response_kind(part: str) -> tuple[str, ...]:
+    visible = assessment_source(part)
+    macros = tuple(sorted({match.group() for match in QUIZ_RE.finditer(visible)}))
+    if macros:
+        return macros
+    if response_forms(visible)[0]:
+        return ('choice',)
+    if re.search(r'\[\[\s*_+\s*\]\]', visible):
+        return ('free-text',)
+    return ('input',)
+
+
+def labelled_part_starts(visible: str) -> list[tuple[int, str]]:
     notes = list(NOTE_RE.finditer(visible))
     starts = [(m.start(), m['label']) for m in PART_LABEL_RE.finditer(visible)
               if not any(n.start() <= m.start() < n.end() for n in notes)]
@@ -335,7 +374,12 @@ def assessment_units(block: str, start_line: int, task_number: int | None) -> li
         label = PART_LABEL_RE.match(note['body'].lstrip())
         if label:
             starts.append((note.start(), label['label']))
-    labels = sorted(starts)
+    return sorted(starts)
+
+
+def assessment_units(block: str, start_line: int, task_number: int | None) -> list[AssessmentUnit]:
+    visible = assessment_source(block)
+    labels = labelled_part_starts(visible)
     if not labels:
         return [AssessmentUnit(task_number, None, start_line, block)] if has_quiz(block) else []
 
@@ -343,19 +387,39 @@ def assessment_units(block: str, start_line: int, task_number: int | None) -> li
     prefix = block[:labels[0][0]]
     if has_quiz(prefix):
         units.append(AssessmentUnit(task_number, None, start_line, prefix))
+    children = flex_children(visible)
+    first_child = next((child for child in children if child.start < labels[0][0] < child.end), None)
+    if first_child and not has_quiz(prefix):
+        before_section = visible[:first_child.section_start].strip()
+        prefix = re.split(r'\n[ \t]*\n', before_section)[-1]
     shared_ids = detected_operator_ids(prefix) if not has_quiz(prefix) else set()
-    inherited = prefix if shared_ids and SHARED_SCOPE_RE.search(instruction_text(assessment_source(prefix))) else ''
-    for index, (offset, label) in enumerate(labels):
-        end = labels[index + 1][0] if index + 1 < len(labels) else len(block)
+    explicitly_scoped = SHARED_SCOPE_RE.search(instruction_text(assessment_source(prefix)))
+
+    parts = []
+    for (offset, label), (end, _) in zip(labels, labels[1:] + [(len(block), '')]):
+        child = next((child for child in children if child.start < offset < child.end), None)
         part = block[offset:end]
-        if not has_quiz(part):
-            continue
+        if has_quiz(part):
+            parts.append((offset, label, part, child))
+
+    def in_shared_section(child: FlexChild | None) -> bool:
+        return bool(first_child and child and child.section_start == first_child.section_start)
+
+    kinds = Counter(response_kind(part) for _, _, part, child in parts if in_shared_section(child))
+    for offset, label, part, child in parts:
+        inherited = ''
+        if shared_ids and not detected_operator_ids(part):
+            if in_shared_section(child):
+                declared, _ = declared_operator_ids(part)
+                kind = response_kind(part)
+                question = '?' in instruction_text(instruction_region(part))
+                if (kinds[kind] >= 2 and kinds[kind] * 2 > kinds.total()
+                        and not question and (not declared or declared & shared_ids)):
+                    inherited = prefix
+            elif not first_child and not child and explicitly_scoped:
+                inherited = prefix
         units.append(AssessmentUnit(
-            task_number,
-            label,
-            start_line + block[:offset].count('\n'),
-            part,
-            inherited,
+            task_number, label, start_line + block[:offset].count('\n'), part, inherited,
         ))
     return units
 
@@ -983,7 +1047,7 @@ GAP_RE = re.compile(r'(?m)^[ \t]*<!-- explain-gap: ([^<>\n]+?) -->[ \t]*$')
 RESET_RE = re.compile(r'(?m)^[ \t]*@resetter[ \t]*$')
 
 
-def audit_assessment(unit, block, topics, issues):
+def audit_assessment(unit, block, topics, issues, *, allow_missing_gap_hint=False):
     """Check observable conditions. A subject reviewer must still verify relevance."""
     answer = RESPONSE_RE.search(block) or QUIZ_RE.search(block)
     details = list(DETAILS_RE.finditer(block))
@@ -1025,12 +1089,13 @@ def audit_assessment(unit, block, topics, issues):
                  and not (tags & topics) and answer and answer.end() < details[0].start())
     if justified:
         hints = re.findall(r'(?m)^[ \t]*\[\[\?\]\][ \t]+(.+)$', block[answer.end():details[0].start()])
-        if not any(re.search(r'\w', hint) and not re.fullmatch(
+        if (hints or not allow_missing_gap_hint) and not any(re.search(r'\w', hint) and not re.fullmatch(
                 r'(?:Tipp|Hinweis|Hilfe|Sieh genau hin|Versuche es erneut|Denk nach|Lies die Aufgabe noch einmal)[.!? ]*', hint.strip(), re.I)
                    for hint in hints):
             add(issues, 'error', 'explain.gap-hint', line, 'Bei einer Kataloglücke ist ein konkreter Fachhinweis Pflicht.')
+        hint_review = ' und Hilfeschritt' if hints or not allow_missing_gap_hint else ''
         add(issues, 'review', 'explain.gap', line,
-            f'{gaps[0][1]}: fehlende fachliche Alternative, BE, Tags, Hilfeschritt und vollständige Lösung belegen.')
+            f'{gaps[0][1]}: Kataloglücke, BE, Tags, vollständige Lösung{hint_review} belegen.')
     else:
         if not automatic:
             add(issues, 'error', 'task.explain', line, f'{unit_name(unit)}: der adaptive Hinweis [[?]] @Explain fehlt.')
@@ -1192,8 +1257,73 @@ def protected_language(text):
             for line in text[end:].splitlines()]
 
 
+def validate_collection_imports(imports: list[tuple[str, int]], issues: list[Issue]) -> None:
+    template = (ROOT / 'assets/schullia-collection-template.md').read_text('utf8')
+    expected_imports = parse_header(template)[1]
+    positions = []
+    for provider, (expected, _) in zip(COLLECTION_PROVIDERS, expected_imports, strict=True):
+        index = provider_index(imports, provider)
+        if index is None:
+            add(issues, 'error', 'import.collection', 1, f'Sammlungskopf benötigt {provider}.')
+            continue
+        url, number = imports[index]
+        positions.append(index)
+        actual = urlsplit(url)
+        path = actual.path.lower().split('/')
+        owner_repo = urlsplit(expected).path.lower().split('/')[1:3]
+        if (actual.scheme != 'https' or actual.hostname != 'raw.githubusercontent.com'
+                or path[1:3] != owner_repo or len(path) < 5 or path[-1] != 'readme.md'):
+            add(issues, 'error', 'import.collection-source', number,
+                f'Sammlungskopf erwartet die öffentliche README von {"/".join(owner_repo)}.')
+            if provider == 'coordinate' and path[-1] == 'readme.static.md':
+                add(issues, 'error', 'import.collection', number,
+                    'Der Sammlungskopf benötigt die interaktive Coordinate-README.')
+    if positions != sorted(positions) or provider_index(imports, 'board_mode') not in (0, None):
+        add(issues, 'error', 'import.order', 1, 'Die 16 Standardimporte müssen in Vorlagenreihenfolge stehen, Board-Mode zuerst.')
+
+
+
+def audit_lia11(text: str, header_end: int, issues: list[Issue]) -> None:
+    blocks = task_blocks(text)
+    if not blocks:
+        add(issues, 'error', 'weekly.series-tasks', 1, 'Die Reihe lia11 benötigt nummerierte Aufgabenfolien.')
+        return
+    intro = '\n'.join(authored_source(text).splitlines()[line_of(text, header_end):blocks[0][1] - 1])
+    requirements = (
+        (r'(?mi)^>[^\n]*Hier findest du die Wochenaufgaben', 'Begrüßung'),
+        (r'(?mi)^>[^\n]*(?:abgegeben|einfrieren)[^\n]*LernSax', 'LernSax-Abgabehinweis'),
+        (r'@Explain\([ \t]*Tutorial[ \t]*\)', 'Tutorial im Overlay'),
+        (r'(?mi)^.*(?:swipe|wische)[^\n]*(?:Pfeil|weiter)', 'Navigationsanweisung'),
+    )
+    for pattern, description in requirements:
+        if not re.search(pattern, intro):
+            add(issues, 'error', 'weekly.series-intro', 1, f'Startfolie lia11: {description} fehlt.')
+    for _, start_line, block in blocks:
+        visible = assessment_source(block)
+        labels = labelled_part_starts(visible)
+        if len(labels) < 2:
+            continue
+        children = flex_children(visible)
+        matched: set[FlexChild] = set()
+        for offset, label in labels:
+            line = start_line + block[:offset].count('\n')
+            child = next((child for child in children if child.start < offset < child.end), None)
+            if child is None or child in matched:
+                add(issues, 'error', 'weekly.series-flex', line,
+                    f'Teil {label}) braucht einen eigenen flex-child im DynFlex-Abschnitt.')
+                continue
+            matched.add(child)
+            part = block[offset:child.end]
+            if not (has_quiz(part) and detected_operator_ids(part)
+                    and DETAILS_RE.search(assessment_source(part))
+                    and (manual_solutions(part) or known_template_solution(part))):
+                add(issues, 'error', 'weekly.series-part', line,
+                    f'Teil {label}) braucht Arbeitsauftrag, Quiz, Lösung und Bewertung im eigenen flex-child.')
+
+
 def validate(text: str, profile: str, reference_text: str | None = None, *, collection: bool = False,
-             topics: set[str] | None = None, language_only: bool = False) -> list[Issue]:
+             topics: set[str] | None = None, language_only: bool = False,
+             weekly_series: str | None = None) -> list[Issue]:
     issues: list[Issue] = []
     text = normalize_line_endings(text, issues)
     fence_diagnostics(text, issues)
@@ -1286,31 +1416,19 @@ def validate(text: str, profile: str, reference_text: str | None = None, *, coll
     static_coordinate = any(
         'lia-coordinate' in url.lower() and url.lower().endswith('/readme.static.md') for url, _ in imports
     )
-    if collection:
-        if static_coordinate:
-            add(issues, 'error', 'import.collection', 1, 'Der Sammlungskopf benötigt die interaktive Coordinate-README.')
-        if profile != 'course' or reference_text is not None:
-            add(issues, 'error', 'collection.profile', 1, 'Sammlungskopf nur für neue Einzelaufgaben im Profil course.')
-        for provider in COLLECTION_PROVIDERS:
-            if provider_index(imports, provider) is None:
-                add(issues, 'error', 'import.collection', 1, f'Sammlungskopf benötigt {provider}.')
-        # Derive repository identities from the maintained head, not a second URL list.
-        template = (ROOT / 'assets/schullia-collection-template.md').read_text('utf8')
-        for expected, _ in parse_header(template)[1]:
-            owner_repo = urlsplit(expected).path.lower().split('/')[1:3]
-            for url, number in imports:
-                if not matches_provider(url, (owner_repo[-1],)):
-                    continue
-                actual = urlsplit(url)
-                path = actual.path.lower().split('/')
-                if (actual.scheme != 'https' or actual.hostname != 'raw.githubusercontent.com'
-                        or path[1:3] != owner_repo or len(path) < 5 or path[-1] != 'readme.md'):
-                    add(issues, 'error', 'import.collection-source', number,
-                        f'Sammlungskopf erwartet die öffentliche README von {"/".join(owner_repo)}.')
-        if provider_index(imports, 'board_mode') not in (0, None):
-            add(issues, 'error', 'import.order', 1, 'Board-Mode steht im Sammlungskopf zuerst.')
-        if provider_index(imports, 'loot') is not None:
-            add(issues, 'error', 'import.collection-loot', 1, 'Kein Loot im Basiskurs der Sammlung.')
+    lia11 = profile == 'weekly' and weekly_series == 'lia11'
+    if weekly_series is not None and not lia11:
+        add(issues, 'error', 'weekly.series-profile', 1, 'Die Wochenaufgabenreihe lia11 benötigt das Profil weekly.')
+    if collection and (profile != 'course' or reference_text is not None):
+        add(issues, 'error', 'collection.profile', 1, 'Sammlungskopf nur für neue Einzelaufgaben im Profil course.')
+    if collection and provider_index(imports, 'loot') is not None:
+        add(issues, 'error', 'import.collection-loot', 1, 'Kein Loot im Basiskurs der Sammlung.')
+    if collection or lia11:
+        validate_collection_imports(imports, issues)
+    if lia11:
+        if provider_index(imports, 'navigation') is None:
+            add(issues, 'error', 'import.weekly-series', 1, 'Die Reihe lia11 benötigt den direkten Import von lia-navigation.')
+        audit_lia11(text, header_end, issues)
 
     urls = [url for url, _ in imports]
     for url in sorted(set(urls)):
@@ -1498,9 +1616,7 @@ def validate(text: str, profile: str, reference_text: str | None = None, *, coll
                     header_operators.add(operator_id)
     for unit in units:
         name = unit_name(unit)
-        operator_ids = detected_operator_ids(
-            f'{unit.inherited_instruction}\n{unit.text}'
-        )
+        operator_ids = detected_operator_ids(unit.inherited_instruction or unit.text)
         if not operator_ids:
             add(
                 issues,
@@ -1594,7 +1710,7 @@ def validate(text: str, profile: str, reference_text: str | None = None, *, coll
         # Native, unscored standalone interactions and protected legacy courses
         # can lack scoring metadata. Numbered or scored parts cannot borrow it.
         if profile == 'task' or unit.task_number is not None or collection or unit.task_number in scored:
-            audit_assessment(unit, block, topics, issues)
+            audit_assessment(unit, block, topics, issues, allow_missing_gap_hint=lia11)
         unit_required = bool(re.search(
             r'\b(?:mit|inklusive|einschließlich)\s+(?:der\s+)?Einheit\b|\bgib[^.\n]{0,80}\bEinheit\b',
             block,
@@ -1691,12 +1807,16 @@ def main() -> int:
     parser.add_argument('--reference-shell', type=Path, help='Referenz für einen zu bewahrenden Kursrahmen')
     parser.add_argument('--collection', action='store_true', help='Standardkopf der Aufgabensammlung im Profil course prüfen')
     parser.add_argument('--language-only', action='store_true', help='Nur Prosa einer unbewerteten Referenzauswahl ändern')
+    parser.add_argument('--weekly-series', choices=('lia11',),
+                        help='Wochenaufgabenreihe im Profil weekly samt projektspezifischer Explain-Regel prüfen')
     parser.add_argument('--strict', action='store_true', help='Warnungen ebenfalls als Fehlschlag behandeln')
     parser.add_argument('--json', action='store_true', help='Maschinenlesbare Ausgabe')
     args = parser.parse_args()
 
     if args.path and not args.profile:
         parser.error('--profile ist für eine Markdown-Datei erforderlich.')
+    if args.weekly_series and (not args.path or args.profile != 'weekly'):
+        parser.error('--weekly-series benötigt eine Markdown-Datei im Profil weekly.')
     if not args.path and not args.authoring_plan:
         parser.error('Markdown-Datei oder --authoring-plan erforderlich.')
     parts = None
@@ -1720,7 +1840,7 @@ def main() -> int:
         except ValueError as exc:
             parser.error(str(exc))
     issues = validate(text, args.profile, reference_text, collection=args.collection,
-                      topics=topics, language_only=args.language_only)
+                      topics=topics, language_only=args.language_only, weekly_series=args.weekly_series)
 
     if parts is not None:
         issues.extend(validate_planned_responses(text, parts))

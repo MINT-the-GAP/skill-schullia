@@ -9,6 +9,16 @@ Die ersten beiden verwenden lia-resetter, der erste außerdem lia-timer. Die gew
 BE und Toleranzen sind didaktische Entscheidungen. `Negative Zahlen`, `Gleichung`
 und `Multiplikation` stehen in der gepinnten `lia-mathpath/Explain.md`.
 
+### Parallele Rechenteile in der Sammlung
+
+Verwende die [Blockvorlage](../assets/schullia-collection-multipart-block.md)
+als Inhalt des Sammlungskopfs. Setze den gemeinsamen Arbeitsauftrag, etwa „Berechne die Polstellen der
+gegebenen Funktionen.“, direkt vor `<section class="dynFlex">`. Verwende pro
+Teil einen `<div class="flex-child">` mit Teilbuchstabe, Term, Eingabe und
+Quizkette. Lasse die Spalten automatisch umbrechen. Siehe als strukturelles
+Original [Aufgabe 0001 zu Grundrechenarten](https://github.com/MINT-the-GAP/Aufgabensammlung/blob/f88a7ef888b3c8ee2f9d225d55e54a23dcad9eab/01_Algebraische_Grundlagen/01_Grundrechenarten/Aufgabe_0001.md#L53-L120). Bei einem Wechsel von
+Rechnen zu Begründen steht der neue Operator im betroffenen Kind.
+
 ## 1. Punkte ziehen
 
 Ein gemeinsames Board steht vor den drei Eingaben. Die Aufgabe bleibt beim

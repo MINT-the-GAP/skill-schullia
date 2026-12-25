@@ -570,8 +570,8 @@ einzelnen Rechenschritt.
 Die `weekly`-Basis bleibt `lia-board-mode`, `lia-freeze-v2` und danach
 `lia-mathpath`. Algebrite, Canvas/OCR, DynFlex, Coordinate/JSXGraph oder
 lia-llm folgen ausschließlich den gewählten Archetypen und werden direkt
-importiert. Native Quizze bleiben eine vollwertige Option. Der historische
-Sammelheader ist kein Vorbild; der Basiskurs enthält kein Gamification-Import.
+importiert. Native Quizze bleiben eine vollwertige Option. Der Basiskurs enthält keinen Gamification-Import. Für die Reihe um Lia11_04
+gilt der [projektspezifische Rahmen](authoring-contract.md#klasse-11-wochenaufgabenreihe-lia11).
 
 ### Varianten
 

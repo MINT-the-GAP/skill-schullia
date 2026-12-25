@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import unittest
 
-from validate_lia import validate
+from validate_lia import ROOT, parse_header, topic_key, validate
 
 
 VALID_WEEKLY = r'''<!--
@@ -574,6 +574,117 @@ $2+3=5$, $4+5=9$ und $6+7=13$.
 @ADetails(3=BE; Grundrechenarten)
 '''
         self.assertNotIn('operator.missing', self.profile_codes(text, 'task'))
+
+
+    def test_collection_shared_instruction_and_distinct_part(self) -> None:
+        template = (ROOT / 'assets/schullia-collection-template.md').read_text(encoding='utf-8')
+        content = 'Berechne die Polstellen der gegebenen Funktionen.\n\n<section class="dynFlex">'
+        for label, pole in zip('abcdef', range(1, 7)):
+            content += rf'''
+
+<div class="flex-child">
+
+**${label})\;\;$** $f_{label}(x)=\frac{{1}}{{x-{pole}}}$
+
+$x=$ [[ {pole} ]]
+[[?]] @Explain
+****************
+$x-{pole}=0\Rightarrow x={pole}$. Der Zaehler ist dort ungleich null.
+****************
+
+@resetter
+
+@ADetails(1=BE; Polstellen)
+
+</div>'''
+        text = template.replace('{{COURSE_CONTENT}}', content + '\n\n</section>')
+        for name, value in {
+            'AUTHOR': 'Testperson', 'SHORT_DESCRIPTION': 'Polstellen bestimmen.',
+            'TOPIC': 'Polstellen', 'TASK_TYPE': 'Rechenaufgabe',
+            'OPERATOR': 'Berechnen', 'TITLE': 'Polstellen',
+        }.items():
+            text = text.replace('{{' + name + '}}', value)
+
+        def errors(candidate):
+            return [issue for issue in validate(candidate, 'course', collection=True, topics={'polstellen'})
+                    if issue.severity != 'review']
+
+        self.assertEqual(errors(text), [])
+        mixed = text.replace('$x=$ [[ 6 ]]', '[[(6)|7]]')
+        missing = [issue for issue in errors(mixed) if issue.code == 'operator.missing']
+        self.assertEqual(len(missing), 1)
+        self.assertIn('f)', missing[0].message)
+        self.assertEqual(errors(mixed.replace('[[(6)|7]]', 'Wähle die richtige Antwort aus.\n\n[[(6)|7]]')), [])
+        different_section = text.replace('**$f)', '</div>\n\n</section>\n\n<section class="dynFlex">\n\n<div class="flex-child">\n\n**$f)')
+        self.assertEqual(sum(issue.code == 'operator.missing' for issue in errors(different_section)), 1)
+
+    def test_lia11_series_explain_exception_and_course_shell(self) -> None:
+        template = (ROOT / 'assets/schullia-lia11-weekly-template.md').read_text(encoding='utf-8')
+        collection = (ROOT / 'assets/schullia-collection-template.md').read_text(encoding='utf-8')
+        self.assertEqual([url for url, _ in parse_header(template)[1][:-1]],
+                         [url for url, _ in parse_header(collection)[1]])
+        intro = template[:template.index('## Aufgabe 1:')].rstrip()
+        for name, value in {'AUTHOR': 'Testperson', 'WEEK': '4', 'GRADE': '11', 'SUBJECT': 'Mathematik'}.items():
+            intro = intro.replace('{{' + name + '}}', value)
+        task = r'''
+
+## Aufgabe 1: Zwei Teilaufgaben
+
+<section class="dynFlex">
+
+<div class="flex-child">
+
+**$a)\;\;$** Berechne die Summe.
+
+$1+1=$ [[ 2 ]]
+****************
+$1+1=2$.
+****************
+
+@resetter
+
+@ADetails(1=BE; Kataloglücke)
+
+<!-- explain-gap: Kataloglücke -->
+
+</div>
+
+<div class="flex-child">
+
+**$b)\;\;$** Berechne die Summe.
+
+$2+2=$ [[ 4 ]]
+[[?]] @Explain
+****************
+$2+2=4$.
+****************
+
+@resetter
+
+@ADetails(1=BE; Grundrechenarten)
+
+</div>
+
+</section>
+
+'''
+        text = intro + task + VALID_WEEKLY[VALID_WEEKLY.index('## Letzte Station:'):]
+        topics = {'tutorial', 'grundrechenarten'}
+
+        def errors(candidate, catalog=topics, series='lia11', profile='weekly'):
+            return {issue.code for issue in validate(candidate, profile, topics=catalog, weekly_series=series)
+                    if issue.severity == 'error'}
+
+        self.assertEqual(errors(text), set())
+        self.assertEqual(errors(text, series=None), {'explain.gap-hint'})
+        self.assertIn('weekly.series-profile', errors(text, profile='course'))
+        self.assertIn('explain.gap-invalid', errors(text, catalog=topics | {topic_key('Kataloglücke')}))
+        self.assertIn('explain.gap-invalid', errors(text, catalog=None))
+        self.assertIn('task.explain', errors(text.replace('[[?]] @Explain\n', '')))
+        self.assertIn('solution.missing', errors(text.replace('****************\n$1+1=2$.\n****************\n', '')))
+        self.assertIn('weekly.series-intro', errors(text.replace('@Explain(Tutorial)', 'Tutorial')))
+        self.assertIn('import.weekly-series', errors('\n'.join(line for line in text.split('\n') if 'lia-navigation' not in line)))
+        self.assertIn('weekly.series-flex', errors(text.replace('class="flex-child"', 'class="other"')))
 
     def test_heading_or_bold_noun_is_not_an_operator(self) -> None:
         text = VALID_TASK.replace(

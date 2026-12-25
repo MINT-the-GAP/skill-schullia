@@ -147,7 +147,8 @@ Zeilenraster. Mehrere Funde innerhalb einer Station sowie ein späterer Einsatz
 nach mehreren Stationen sind belegt. Wähle passende abgeschlossene Einheiten
 und prüfe deren tatsächliche Erreichbarkeit über das jeweilige Quiztemplate.
 Energie und Werkzeug können gemeinsam belohnen; ein Werkzeug kann auch allein
-stehen. Keine Pflicht, jede Lösung mit demselben Bündel zu füllen.
+stehen. Die Art des Funds kann wechseln. Für neue und überarbeitete Gamifizierungen
+gilt die [Belohnung pro Quizkette](../SKILL.md#jede-erfolgreiche-quizkette-belohnen).
 
 ### C. Eine spätere Spielphase verwendet die zuvor gesammelten Werkzeuge
 

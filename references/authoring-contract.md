@@ -12,6 +12,10 @@ schwächt keine seiner Mussregeln ab.
 
 ## Profil zuerst festlegen
 
+Kläre vor dem Entwurf die Ausgabeform. Wenn „Aufgabenset“ sowohl eine
+Sammlungseinzelaufgabe als auch einen eigenen Kurs bezeichnen kann, frage
+gezielt nach, sobald sich Ablageort, Dateizahl oder Kursstruktur unterscheiden.
+
 Wähle genau eines dieser Profile:
 
 | Profil | Verwendung | Ausgangspunkt |
@@ -156,6 +160,85 @@ Commit `ef4d970b7f40c52fa8de96ad104414637cf5f57b`. Die Absatzbindung von
 Quizfragen ist dort in
 [Zeilen 4844–4860](https://github.com/LiaScript/docs/blob/ef4d970b7f40c52fa8de96ad104414637cf5f57b/README.md#L4844-L4860)
 belegt.
+
+## Einzelaufgaben mit mehreren Teilen
+
+Eine Sammlungseinzelaufgabe mit sechs Teilen steht im vorgesehenen
+Themenordner in einer Datei `Aufgabe_XXXX.md` mit einer H1 und den Teilen a)
+bis f). Vergleiche Kopf, Operator, Teilkennzeichnungen, Hinweise und Layout mit
+einer passenden Originalaufgabe derselben Sammlung. Führe diesen Abgleich
+getrennt vom Validator und den Funktionsprüfungen im Viewer durch.
+
+Verwende die [Blockvorlage](../assets/schullia-collection-multipart-block.md)
+im Sammlungskopf. Stelle den gemeinsamen Arbeitsauftrag als Absatz
+unmittelbar vor den DynFlex-Block, etwa „Berechne die Polstellen der gegebenen Funktionen.“.
+Die Kinder enthalten je einen Teilbuchstaben, den Term oder das Material und
+die zugehörige Quizkette. Ein Wechsel der Lernhandlung braucht einen eigenen
+sichtbaren Operator. Bei kurzen, parallelen Eingaben ist
+`<section class="dynFlex">` mit automatischem Umbruch der Standard.
+Feste Spalten, Breiten und Startbreiten brauchen eine konkrete
+Darstellungsanforderung oder eine ausdrückliche Nutzervorgabe.
+Freistehende Links wie „Polstellen nachlesen“ nur auf Wunsch oder nach
+maßgeblicher Vorlage. Die vorgesehenen Hinweise und Musterlösungen bleiben Teil
+der Quizkette.
+
+Übernimm alle 16 Standardimporte aus der Sammlungsvorlage in deren
+Reihenfolge, einschließlich der Imports ohne sichtbaren Makroaufruf. Prüfe vor
+der Übergabe Ordner, Dateizahl, Teilzahl, Importliste und den Geltungsbereich des
+Arbeitsauftrags. Prüfe im LiaScript-Viewer die Eingabefelder und den automatischen
+Umbruch breit und schmal.
+
+## Klasse 11 Wochenaufgabenreihe Lia11
+
+Verwende für diese Mathematikreihe das Profil `weekly`, die
+[Reihenvorlage](../assets/schullia-lia11-weekly-template.md) und die Option
+`--weekly-series lia11`. Vergleiche die gepinnten Vorgänger
+[Lia11_01](https://github.com/MINT-the-GAP/Wochenaufgabe/blob/b93b64dcf30977b4e11d4fdcd75a6ef171a18bb6/11/Mathematik/Lia11_01.md),
+[Lia11_02](https://github.com/MINT-the-GAP/Wochenaufgabe/blob/b93b64dcf30977b4e11d4fdcd75a6ef171a18bb6/11/Mathematik/Lia11_02.md) und
+[Lia11_03](https://github.com/MINT-the-GAP/Wochenaufgabe/blob/b93b64dcf30977b4e11d4fdcd75a6ef171a18bb6/11/Mathematik/Lia11_03.md).
+Die Vorgänger
+belegen Begrüßung, LernSax-Abgabe, Tutorialzugang, Navigation und den
+Aufbau der Aufgabenfolien. `Lia11_04` dient als Fehlerfall für die
+Abnahme. Prüfe bei diesem Kurs besonders die Kataloglücken ohne Texttipp und
+die drei Lernhandlungen am Coordinate-Board. Der Reihenstandard verlangt den vollständigen Sammlungskopf
+mit zusätzlichem Direktimport von `lia-navigation`. Die Startfolie enthält
+die vertraute Begrüßung, den LernSax-Abgabehinweis, `@Explain(Tutorial)`
+für das Overlay und die kurze Navigationsanweisung.
+
+Setze jede mehrteilige Aufgabenfolie als DynFlex-Abschnitt um. Jede
+Teilaufgabe erhält einen eigenen `flex-child` mit Arbeitsauftrag, Quiz,
+Musterlösung und Bewertung. Gemeinsam genutztes Material steht am
+Aufgabenblock. Prüfe Reihenfolge und Spaltenbreite am Desktop und mobil.
+
+Plane die Geometrie in der Ebene von Koordinaten und einzelnen Schritten
+über zusammengesetzte Wege zu Konstruktionen und geometrischen
+Begründungen. Verwende zweidimensionale Coordinate-Aufgaben. Räumliche
+Abstände sind als Rechenaufgabe möglich. Vektorrechnung setzt einen
+ausdrücklichen fachlichen Auftrag voraus. Plane bei Funktionsscharen
+mindestens eine bewertete Parametereinstellung am Graphen oder eine von
+Lernenden gezeichnete Kurve ein. Ein angezeigter Graph zählt als Material.
+
+Verwende fachlich passende `@Explain`-Verweise. Verfasse eigene
+Texthinweise in dieser Reihe nur auf Wunsch. `--weekly-series lia11`
+erlaubt bei einer belegten Explain-Kataloglücke das Weglassen des sonst
+erforderlichen Fachhinweises. Katalogprüfung, Lückenvermerk, Bewertung,
+vollständige Musterlösung und alle übrigen Prüfungen gelten weiterhin.
+
+Prüfe für jedes Coordinate-Board in der Erstansicht, ob es in die Spalte
+passt und die für die Lernhandlung erforderlichen Hochpunkte, Tiefpunkte
+und Berührstellen sichtbar sind. Der Regler muss den Sollwert mit seiner
+Schrittweite exakt erreichen. Bei Freihandskizzen müssen Bildausschnitt,
+Zeichenintervall und automatische Prüfung zusammenpassen. Verwende kräftiges
+Magenta, Türkis oder dunkles Orange und prüfe den Kontrast im Dunkelmodus.
+
+Öffne im echten LiaScript-Viewer das Tutorial im Overlay und prüfe die
+Erstansicht bei breiter und mobiler Darstellung. Bediene jede neue Quizart
+mit einer korrekten Eingabe und einem plausiblen Fehlversuch. Ziehe bei
+den Coordinate-Interaktionen den Punkt, stelle den Parameter ein und
+reiche die Freihandskizze ein. Kontrolliere Rückmeldung und Musterlösung.
+Berichte getrennt über statische Befunde und tatsächlich ausgeführte
+Viewer-Prüfungen.
+
 
 ## Profil- und Funktionsimportvertrag
 
@@ -361,6 +444,9 @@ Relevanz für genau diesen Lösungsweg.
   geprüfte Begriffe, Grund der Lücke sowie Hinweis- und Lösungsbeleg. Bei
   mehreren unabhängigen Quizzen nutze eindeutig getrennte Aufgaben oder
   Teilaufgaben. Standardkopf, Importbasis und Bewertung bleiben erhalten.
+- **Lia11** – Für die [Lia11-Reihe](#klasse-11-wochenaufgabenreihe-lia11) ist
+  der zusätzliche Texthinweis bei einer belegten Kataloglücke optional, wenn
+  `--weekly-series lia11` gesetzt ist.
 - **Ungeprüft** – Ein nicht zugänglicher oder veralteter Katalog belegt
   keine Lücke. Eine fehlende Prüfung sperrt die Freigabe. Bei der nächsten
   Änderung erneut abgleichen. Ein neuer Treffer hebt die Ausnahme auf.
@@ -428,6 +514,7 @@ Speichere den Entwurf in einer Datei und führe aus:
 
 ```text
 python scripts/validate_lia.py PFAD --profile weekly --strict
+python scripts/validate_lia.py PFAD --profile weekly --weekly-series lia11 --strict
 python scripts/validate_lia.py PFAD --profile course --strict
 python scripts/validate_lia.py PFAD --profile course --collection --strict
 python scripts/validate_lia.py PFAD --profile task --strict
